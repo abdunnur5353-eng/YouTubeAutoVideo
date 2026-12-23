@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 FROZEN = bool(getattr(sys, "frozen", False))  # PyInstaller bilan yig'ilgan .exe
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 UPDATE_MANIFEST_URL = os.environ.get(
     "YAV_UPDATE_MANIFEST_URL",
     "https://raw.githubusercontent.com/abdunnur5353-eng/YouTubeAutoVideo/main/update.json",
@@ -71,14 +71,14 @@ FLOW_TARGETS = {
 }
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-3.8-flash",
+    "gemini": "gemini-2.5-flash",
     "groq": "openai/gpt-oss-120b",
     "openrouter": "openrouter/free",
 }
 
 # asosiy model ishlamasa shu tartibda sinab ko'riladi
 FALLBACK_MODELS = {
-    "gemini": ["gemini-3.8-flash", "gemini-3.5-flash-lite"],
+    "gemini": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
     "groq": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
     "openrouter": ["openrouter/free"],
 }

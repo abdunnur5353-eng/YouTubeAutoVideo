@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.2.0/YouTubeAutoVideo-Setup.exe",
-  "sha256": "1E31627A662F76708F1203C1D743280A5A790E6B0168722129761CC2FA4D052B",
-  "notes": "Premium rangli dizayn, yanada sodda UI/UX va takomillashgan interfeys."
+  "version": "1.2.1",
+  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.2.1/YouTubeAutoVideo-Setup.exe",
+  "sha256": "B0191AC9C0718A464DD44ADACE26053D8E8375708D65BC8E7BC0416F267D159B",
+  "notes": "Gemini 503 vaqtinchalik yuk xatolari tuzatildi; server band bo'lsa zaxira modellarga avtomatik o'tiladi."
 }

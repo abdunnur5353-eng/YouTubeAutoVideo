@@ -92,6 +92,11 @@ def classify(status, text, headers=None):
         return ApiError("transient", "model noto'g'ri JSON yozdi")
     if status in (400, 422):
         return ApiError("bad_request", tail)
+    if status in (500, 502, 503, 504) or re.search(r"\b(overloaded|high demand|temporarily unavailable|service unavailable)\b", low):
+        if status == 503:
+            msg = "model vaqtinchalik juda ko'p so'rovga ega (503). Zaxira modelga o'tilmoqda."
+            return ApiError("transient", f"{msg} {tail}")
+        return ApiError("transient", tail)
     return ApiError("transient", tail)
 
 
@@ -226,8 +231,8 @@ class KeyManager:
                 if e.kind == "bad_key":
                     return {"ok": False, "status": "error", "model": model, "message": str(e)}
                 if e.kind == "transient":
-                    return {"ok": False, "status": "error", "model": model,
-                            "message": f"Server bilan aloqa yo'q yoki vaqtinchalik xato: {e}"}
+                    errors.append(f"{model}: {e}")
+                    continue
                 if e.kind == "bad_model":
                     self._discover(key)
                     models = self._models(key)
