@@ -6,14 +6,33 @@
 <title>YouTube Auto Video</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  body { background: radial-gradient(circle at top right, #151d38 0, #0b0f1a 38%, #090d16 100%); }
-  .card { background: rgba(18,24,41,.94); border: 1px solid #1f2a44; border-radius: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.12); backdrop-filter: blur(12px); }
-  .inp { width: 100%; background: #0b0f1a; border: 1px solid #25314f; border-radius: 10px; padding: 9px 12px; color: #e5e9f5; outline: none; }
-  .inp:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
-  .lbl { display:block; font-size: 12px; color: #8b97b8; margin-bottom: 4px; }
-  .mode { border: 2px solid #25314f; border-radius: 14px; padding: 14px; cursor: pointer; transition: all .15s; text-align: left; }
-  .mode:hover { border-color: #4b5a86; }
-  .mode.active { border-color: #6366f1; background: rgba(99,102,241,.12); }
+  :root { --violet:#8b5cf6; --pink:#ec4899; --cyan:#22d3ee; --panel:rgba(17,24,39,.82); --panel-strong:#111827; --border:rgba(148,163,184,.16); --muted:#94a3b8; }
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(139,92,246,.20), transparent 24rem),
+      radial-gradient(circle at 88% 12%, rgba(236,72,153,.14), transparent 20rem),
+      radial-gradient(circle at 55% 110%, rgba(34,211,238,.10), transparent 28rem),
+      linear-gradient(145deg,#080b14 0%,#0d1222 55%,#090d18 100%);
+  }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(to bottom,black,transparent 82%); }
+  .card { background:linear-gradient(145deg,var(--panel),rgba(15,23,42,.72)); border:1px solid var(--border); border-radius:20px; box-shadow:0 18px 48px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.025); backdrop-filter:blur(18px); }
+  .inp { width:100%; background:rgba(7,11,22,.72); border:1px solid rgba(148,163,184,.16); border-radius:12px; padding:11px 13px; color:#f1f5f9; outline:none; transition:.18s ease; }
+  .inp:hover { border-color:rgba(167,139,250,.32); }
+  .inp:focus { border-color:#a78bfa; box-shadow:0 0 0 4px rgba(139,92,246,.12); background:rgba(9,13,26,.95); }
+  select.inp { cursor:pointer; }
+  .lbl { display:block; font-size:12px; color:#a9b4c9; margin-bottom:6px; font-weight:600; letter-spacing:.01em; }
+  .mode { border:1px solid var(--border); border-radius:16px; padding:16px; cursor:pointer; transition:all .20s ease; text-align:left; background:rgba(7,11,22,.38); }
+  .mode:hover { border-color:rgba(167,139,250,.50); transform:translateY(-2px); background:rgba(139,92,246,.07); }
+  .mode.active { border-color:#a78bfa; background:linear-gradient(145deg,rgba(139,92,246,.18),rgba(236,72,153,.07)); box-shadow:0 10px 30px rgba(139,92,246,.12),inset 0 0 0 1px rgba(167,139,250,.10); }
+  button { transition:all .18s ease!important; }
+  button:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+  button:active:not(:disabled) { transform:translateY(0) scale(.985); }
+  #startBtn { background:linear-gradient(135deg,#7c3aed,#ec4899)!important; box-shadow:0 12px 30px rgba(124,58,237,.25); }
+  #startBtn:hover { box-shadow:0 16px 36px rgba(236,72,153,.24); }
+  section.card > h2, section.card > details > summary { color:#f8fafc; }
+  section.card h2, section.card h3 { letter-spacing:-.01em; }
+  #player { box-shadow:0 18px 44px rgba(0,0,0,.38); border:1px solid var(--border); }
+  #logs { background:rgba(4,7,16,.72)!important; border:1px solid rgba(148,163,184,.10); }
   #logs div { white-space: pre-wrap; word-break: break-word; }
   #logs { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
   ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background:#25314f; border-radius: 8px; }
@@ -22,11 +41,14 @@
 </head>
 <body class="text-slate-200 min-h-screen">
 <div class="max-w-7xl mx-auto px-4 py-6">
-  <header class="flex items-center gap-3 mb-6">
-    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xl">🎬</div>
+  <header class="card px-5 py-4 flex items-center gap-4 mb-6">
+    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg shadow-fuchsia-500/20">🎬</div>
     <div class="flex-1">
-      <h1 class="text-xl font-bold">YouTube Auto Video</h1>
-      <p class="text-xs text-slate-400">Mavzu yozing — ssenariy, ovoz, rasm, montaj va subtitrlar avtomatik</p>
+      <div class="flex items-center gap-2">
+        <h1 class="text-xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">YouTube Auto Video</h1>
+        <span id="appVersion" class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-violet-400/30 bg-violet-500/10 text-violet-300">1.2</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-1">Ssenariy • Ovoz • Rasm • Premium montaj • Subtitr</p>
     </div>
     <button id="updateBtn" type="button" onclick="checkUpdate(true)" class="appOnly hidden bg-indigo-600/80 hover:bg-indigo-500 rounded-lg px-3 py-2 text-sm">🔄 Yangilanish</button>
     <button type="button" onclick="pywebview.api.open_projects()" class="appOnly hidden bg-slate-700 hover:bg-slate-600 rounded-lg px-4 py-2 text-sm">📁 Videolar papkasi</button>
@@ -268,7 +290,7 @@
         <details>
           <summary class="font-semibold cursor-pointer">🆕 Ilova yangilanishi</summary>
           <div class="mt-3 space-y-2">
-            <p class="text-xs text-slate-400">Joriy versiya: <span id="appVersion" class="text-indigo-300"></span></p>
+            <p class="text-xs text-slate-400">Joriy versiya: <span id="updateVersion" class="text-indigo-300"></span></p>
             <label class="lbl">Manifest / yangilanish manzili (HTTPS JSON)</label>
             <input id="update_url" class="inp" placeholder="https://example.com/yav/update.json">
             <button onclick="saveUpdateSettings()" class="w-full bg-slate-700 hover:bg-slate-600 rounded-lg py-2 text-sm font-medium">Saqlash va tekshirish</button>
@@ -420,6 +442,7 @@ async function checkUpdate(notify) {
   try {
     const d = await api('/api/update/check');
     $('appVersion').textContent = d.current;
+    if ($('updateVersion')) $('updateVersion').textContent = d.current;
     if (!d.configured) {
       $('updateStatus').textContent = 'Yangilanish manzili hali sozlanmagan.';
       return;
@@ -556,6 +579,7 @@ async function poll() {
 (async function init() {
   OPTS = await api('/api/options');
   $('appVersion').textContent = OPTS.app_version;
+  if ($('updateVersion')) $('updateVersion').textContent = OPTS.app_version;
   fillVoices(); fillModel();
   $('language').addEventListener('change', fillVoices);
   $('genre').addEventListener('change', onGenre); onGenre();

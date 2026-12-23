@@ -1,6 +1,6 @@
 ; Inno Setup 6 skripti: dist\YouTubeAutoVideo ni oddiy Setup.exe ga o'raydi.
 #define AppName "YouTube Auto Video"
-#define AppVersion "1.1.0"
+#define AppVersion "1.2.0"
 
 [Setup]
 AppId={{B6E7B1C2-4F2A-4C54-9B7E-5A1D3C0E7A11}
