@@ -99,7 +99,7 @@ class Api:
         import webview
 
         res = webview.windows[0].create_file_dialog(
-            webview.FOLDER_DIALOG)
+            webview.FileDialog.FOLDER)
         return res[0] if res else ""
 
     def pick_audio(self):

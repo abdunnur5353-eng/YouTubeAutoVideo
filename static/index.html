@@ -91,7 +91,7 @@
 
   <div class="grid lg:grid-cols-3 gap-5">
     <!-- CHAP USTUN -->
-    <div class="lg:col-span-2 space-y-5">
+    <div class="lg:col-span-3 space-y-5" id="workflowColumn">
       <section id="homeSection" class="space-y-5">
         <div class="hero-card card p-5">
           <div class="flex items-end justify-between gap-4">
@@ -103,25 +103,38 @@
             <button type="button" onclick="showSection('create')" class="hidden sm:block bg-violet-600 hover:bg-violet-500 rounded-xl px-5 py-2.5 text-sm font-semibold">＋ Yangi video</button>
           </div>
         </div>
-        <div class="grid sm:grid-cols-3 gap-4">
-          <button type="button" onclick="showSection('create')" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(124,58,237,.15),rgba(236,72,153,.18)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%2313183a%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23c4b5fd%22 stroke-width=%222%22%3E%3Ccircle cx=%22300%22 cy=%22170%22 r=%2290%22/%3E%3Cpath d=%22M220 210h160M250 130h100M260 250h80%22/%3E%3C/g%3E%3C/svg%3E')">
-            <h3 class="text-xl font-bold">Quiz Videolar</h3><p class="text-xs text-slate-300 mt-1">Detektiv topishmoqlar va viktorinalar</p>
+        <div class="grid md:grid-cols-2 gap-5">
+          <button type="button" onclick="selectWorkflow('assisted')" class="template-card p-6 flex flex-col justify-end text-left border-violet-400/40" style="background-image:linear-gradient(135deg,rgba(124,58,237,.22),rgba(236,72,153,.18)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%2313183a%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23c4b5fd%22 stroke-width=%228%22%3E%3Crect x=%22130%22 y=%2280%22 width=%22340%22 height=%22240%22 rx=%2224%22/%3E%3Cpath d=%22M170 140h240M170 190h190M170 240h220%22/%3E%3C/g%3E%3C/svg%3E')">
+            <span class="text-xs uppercase tracking-widest text-violet-200 mb-2">1 — AI yordamida</span>
+            <h3 class="text-2xl font-bold">Prompt + o'zim montaj qilaman</h3><p class="text-sm text-slate-200 mt-2">AI ssenariy va 20 tadan rasm prompti tuzadi. Siz rasm va ovozni yuklaysiz, dastur videoni montaj qiladi.</p>
           </button>
-          <button type="button" onclick="showSection('create')" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(14,165,233,.12),rgba(244,114,182,.12)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%230f172a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23be123c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M160 290L300 120l140 170%22 fill=%22none%22 stroke=%22%23fda4af%22 stroke-width=%2220%22/%3E%3C/svg%3E')">
-            <h3 class="text-xl font-bold">Stickman Videolar</h3><p class="text-xs text-slate-300 mt-1">Hikoya, tushuntirish va multfilm uslubida</p>
-          </button>
-          <button type="button" onclick="showSection('create'); setImportMode()" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(34,211,238,.12),rgba(168,85,247,.20)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%230c4a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%237e22ce%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22%22 stroke=%22%22%3E%3Crect x=%22120%22 y=%22100%22 width=%22160%22 height=%22200%22 rx=%2220%22 fill=%22%2322d3ee%22 opacity=%22.22%22/%3E%3Crect x=%22320%22 y=%2260%22 width=%22160%22 height=%22240%22 rx=%2220%22 fill=%22%23ec4899%22 opacity=%22.22%22/%3E%3C/g%3E%3C/svg%3E')">
-            <h3 class="text-xl font-bold">Import Montaj</h3><p class="text-xs text-slate-300 mt-1">Tayyor rasmlar, ovoz va promptlarni montajlash</p>
+          <button type="button" onclick="selectWorkflow('full')" class="template-card p-6 flex flex-col justify-end text-left border-fuchsia-400/40" style="background-image:linear-gradient(135deg,rgba(34,211,238,.16),rgba(168,85,247,.23)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%230c4a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%237e22ce%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22300%22 cy=%22200%22 r=%22100%22 fill=%22none%22 stroke=%22%23a5f3fc%22 stroke-width=%2212%22/%3E%3Cpath d=%22M270 145l90 55-90 55z%22 fill=%22%23f0abfc%22/%3E%3C/svg%3E')">
+            <span class="text-xs uppercase tracking-widest text-cyan-200 mb-2">2 — Avtomatik</span>
+            <h3 class="text-2xl font-bold">To'liq AI video</h3><p class="text-sm text-slate-200 mt-2">Mavzuni kiriting. AI ssenariy, ovoz, rasmlar va montajni ketma-ket o'zi bajaradi.</p>
           </button>
         </div>
       </section>
 
-      <section id="importSection" class="card p-5">
+      <section id="importSection" class="card p-5 hidden">
         <div class="flex items-center justify-between mb-3">
-          <div><h2 class="font-semibold">🧩 Tayyor montaj importi</h2><p class="text-xs text-slate-400 mt-1">001–012 tartibidagi rasmlar va ovoz fayli</p></div>
+          <div><h2 class="font-semibold">🧩 AI prompt + o'zim montaj qilaman</h2><p class="text-xs text-slate-400 mt-1">20 ta rasmni 001–020 deb raqamlab, ovoz fayli bilan yuklang</p></div>
           <span class="text-[10px] px-2 py-1 rounded-full border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">NEW</span>
         </div>
         <div class="grid sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2 grid sm:grid-cols-[1fr_auto_auto] gap-2 items-end">
+            <div><label class="lbl">Video mavzusi</label><input id="planTopic" class="inp" placeholder="Masalan: Yer yuzidagi eng sirli 10 joy"></div>
+            <div><label class="lbl">Til</label><select id="planLanguage" class="inp"><option value="Uzbek">O'zbekcha</option><option value="English">English</option><option value="Spanish">Español</option></select></div>
+            <button type="button" id="planButton" onclick="generateManualPlan()" class="bg-violet-600 hover:bg-violet-500 rounded-xl px-4 py-3 text-sm font-semibold">AI plan tuzsin</button>
+          </div>
+          <p id="planStatus" class="sm:col-span-2 text-xs text-slate-400"></p>
+          <div id="planResults" class="sm:col-span-2 hidden rounded-xl border border-violet-400/20 bg-violet-500/5 p-3">
+            <div class="flex items-center justify-between gap-3 mb-2"><h3 id="planTitle" class="font-semibold"></h3><button type="button" onclick="downloadPlan()" class="text-xs text-violet-300 hover:underline">Yuklab olish (.txt)</button></div>
+            <div id="promptList" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="lbl">AI yozgan ovoz matni (xohlasangiz tahrirlang)</label>
+            <textarea id="importNarration" rows="3" class="inp" placeholder="Avval mavzu kiriting va “AI plan tuzsin” tugmasini bosing."></textarea>
+          </div>
           <div>
             <label class="lbl">Rasm papkasi</label>
             <div class="flex gap-2"><input id="importImages" class="inp" placeholder="C:\\Rasmlar"><button type="button" onclick="pickImportImages()" class="shrink-0 bg-slate-700 rounded-xl px-3 text-sm">Tanlash</button></div>
@@ -135,8 +148,6 @@
           <div><label class="lbl">Til</label><select id="importLanguage" class="inp"><option>Uzbek</option><option>English</option><option>Spanish</option></select></div>
           <div><label class="lbl">Ovoz / Gemini</label><select id="importVoice" class="inp"></select></div>
         </div>
-        <label class="lbl mt-3">Ovoz matni yoki rasm promptlari</label>
-        <textarea id="importNarration" rows="4" class="inp" placeholder="001 — sahna tavsifi&#10;002 — sahna tavsifi&#10;Yoki ovoz chiqariladigan matn"></textarea>
         <div class="grid sm:grid-cols-3 gap-3 mt-3">
           <div><label class="lbl">Subtitr</label><select id="importCaption" class="inp"><option value="phrase">Qisqa iboralar</option><option value="word">So'zma-so'z</option><option value="off">O'chiq</option></select></div>
           <div><label class="lbl">O'tish</label><select id="importTransition" class="inp"><option value="mix">Aralash</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="cut">Kesish</option></select></div>
@@ -145,11 +156,26 @@
         <button type="button" onclick="startImportJob()" class="w-full mt-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 rounded-xl py-3 font-semibold">▶ Montajni boshlash</button>
       </section>
 
-      <section class="card p-5">
-        <h2 class="font-semibold mb-3">1. Video sozlamalari</h2>
+      <section id="fullAISection" class="card p-5 hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div><h2 class="font-semibold">To'liq AI video</h2><p class="text-xs text-slate-400 mt-1">Mavzudan tayyor videoga — bitta oqimda</p></div>
+          <button type="button" onclick="selectWorkflow('home')" class="text-xs text-violet-300 hover:underline">← Rejim tanlash</button>
+        </div>
         <label class="lbl">Video mavzusi</label>
         <textarea id="topic" rows="2" class="inp" placeholder="Masalan: Why do we dream? The science of sleep"></textarea>
 
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+          <div>
+            <label class="lbl">Til</label>
+            <select id="language" class="inp"><option value="Uzbek">O'zbekcha</option><option value="English">English</option><option value="Spanish">Español</option></select>
+          </div>
+          <div><label class="lbl">AI ovozi</label><select id="voice" class="inp"></select></div>
+          <div id="minutesBox"><label class="lbl">Davomiylik (daqiqa)</label><input id="minutes" type="number" min="1" max="30" value="5" class="inp"></div>
+        </div>
+
+        <details class="mt-4 rounded-xl border border-slate-700/60 bg-black/10 p-3">
+          <summary class="cursor-pointer text-sm font-semibold text-violet-200">Qo'shimcha sozlamalar</summary>
+          <div class="pt-3">
         <div class="grid sm:grid-cols-4 gap-3 mt-3">
           <div>
             <label class="lbl">Video turi</label>
@@ -177,19 +203,7 @@
         </div>
         <p id="dqInfo" class="dq hidden text-xs text-slate-400 mt-2">🕵️ Har bir keys: voqea joyi → 4 gumondor (o'z so'zi bilan) → 3 dalil → taymer → aybdor va isbot. Keys mantiqan yechilishi alohida so'rov bilan tekshiriladi. Taxminan 1.5 daqiqa/keys. Rejim 1 da noir kartalar lokal chiziladi, Rejim 2/3 da voqea joyi va dalil rasmlari AI bilan yaratiladi. Mavzu maydoni ixtiyoriy (masalan: «kema ustidagi sirli o'g'irlik»).</p>
 
-        <div class="grid sm:grid-cols-4 gap-3 mt-3">
-          <div>
-            <label class="lbl">Til</label>
-            <select id="language" class="inp"><option value="Uzbek">O'zbekcha (Uzbek)</option><option value="English">English</option><option value="Spanish">Español (Spanish)</option></select>
-          </div>
-          <div>
-            <label class="lbl">Ovoz</label>
-            <select id="voice" class="inp"></select>
-          </div>
-          <div id="minutesBox">
-            <label class="lbl">Davomiylik (daqiqa)</label>
-            <input id="minutes" type="number" min="1" max="30" value="5" class="inp">
-          </div>
+        <div class="grid sm:grid-cols-1 gap-3 mt-3">
           <div>
             <label class="lbl">Subtitr</label>
             <select id="caption_mode" class="inp">
@@ -273,6 +287,8 @@
           </div>
           <p class="flowOnly sm:col-span-2 text-xs text-amber-300/90">Muhim: ochilgan Flow oynasida <b>Image</b> (rasm) rejimini tanlang, aks holda video yaratilib kredit sarflanishi mumkin. Promptlar Flow'ga 20 tadan BITTA xabarda beriladi (sozlamalarda o'zgartiriladi, ko'pi bilan 24), rasmlar 0001, 0002, ... tartibida saqlanadi. Limit tugasa qolganlari stickman bilan to'ldiriladi.</p>
         </div>
+          </div>
+        </details>
 
         <div class="flex gap-3 mt-5">
           <button id="startBtn" onclick="startJob()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 transition rounded-xl py-3 font-semibold">▶ Boshlash</button>
@@ -304,7 +320,7 @@
     </div>
 
     <!-- O'NG USTUN -->
-    <div class="space-y-5">
+    <div class="space-y-5 lg:col-span-3 hidden" id="settingsColumn">
       <section class="card p-5">
         <h2 class="font-semibold mb-1">🔑 API kalitlar</h2>
         <p class="text-xs text-slate-400 mb-3">Limit (429) tugasa dastur avtomatik keyingi kalitga o'tadi.</p>
@@ -390,7 +406,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-let OPTS = null, mode = 'stickman', jobId = null, logSince = 0, timer = null;
+let OPTS = null, mode = 'api', jobId = null, logSince = 0, timer = null, PLAN_DATA = null;
 
 async function api(path, opts) {
   const r = await fetch(path, opts);
@@ -420,21 +436,55 @@ function showSection(section) {
   const links = document.querySelectorAll('.side-link');
   if (section === 'create') {
     if (links[1]) links[1].classList.add('active');
-    $('importSection').scrollIntoView({behavior:'smooth', block:'start'});
+    $('workflowColumn').classList.remove('hidden');
+    $('workflowColumn').classList.add('lg:col-span-3');
+    $('homeSection').classList.remove('hidden');
+    $('importSection').classList.add('hidden');
+    $('fullAISection').classList.add('hidden');
+    $('settingsColumn').classList.add('hidden');
+    $('homeSection').scrollIntoView({behavior:'smooth', block:'start'});
   } else if (section === 'library') {
     if (links[2]) links[2].classList.add('active');
+    $('workflowColumn').classList.add('hidden');
+    $('settingsColumn').classList.remove('hidden');
+    $('settingsColumn').classList.add('lg:col-span-3');
+    $('homeSection').classList.add('hidden');
+    $('importSection').classList.add('hidden');
+    $('fullAISection').classList.add('hidden');
     document.getElementById('history').closest('section').scrollIntoView({behavior:'smooth', block:'start'});
   } else if (section === 'settings') {
     if (links[3]) links[3].classList.add('active');
-    document.querySelector('.lg\\:col-span-2')?.scrollIntoView({behavior:'smooth'});
+    $('workflowColumn').classList.add('hidden');
+    $('settingsColumn').classList.remove('hidden');
+    $('settingsColumn').classList.add('lg:col-span-3');
+    $('homeSection').classList.add('hidden');
+    $('importSection').classList.add('hidden');
+    $('fullAISection').classList.add('hidden');
+    $('settingsColumn').scrollIntoView({behavior:'smooth'});
   } else {
     if (links[0]) links[0].classList.add('active');
+    $('workflowColumn').classList.remove('hidden');
+    $('workflowColumn').classList.add('lg:col-span-3');
+    $('settingsColumn').classList.add('hidden');
+    $('homeSection').classList.remove('hidden');
+    $('importSection').classList.add('hidden');
+    $('fullAISection').classList.add('hidden');
     window.scrollTo({top:0, behavior:'smooth'});
   }
 }
 
-function setImportMode() {
-  setTimeout(() => $('importSection').scrollIntoView({behavior:'smooth', block:'start'}), 150);
+function selectWorkflow(workflow) {
+  $('workflowColumn').classList.remove('hidden');
+  $('workflowColumn').classList.add('lg:col-span-3');
+  $('homeSection').classList.toggle('hidden', workflow !== 'home');
+  $('importSection').classList.toggle('hidden', workflow !== 'assisted');
+  $('fullAISection').classList.toggle('hidden', workflow !== 'full');
+  $('settingsColumn').classList.add('hidden');
+  if (workflow !== 'home') {
+    $(workflow === 'full' ? 'fullAISection' : 'importSection').scrollIntoView({behavior:'smooth', block:'start'});
+    document.querySelectorAll('.side-link').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.side-link')[1].classList.add('active');
+  }
 }
 
 async function pickImportImages() {
@@ -460,11 +510,67 @@ async function pickImportAudio() {
 function fillImportVoices() {
   const lang = $('importLanguage').value;
   const base = lang === 'English'
-    ? [['en-US-GuyNeural','Guy (erkak, AQSh)'],['en-US-AriaNeural','Aria (ayol, AQSh)']]
+    ? [['en-US-GuyNeural','Guy (erkak, AQSh)'],['en-US-AriaNeural','Aria (ayol, AQSh)'],['gemini:Kore','Gemini Kore'],['gemini:Puck','Gemini Puck']]
     : lang === 'Spanish'
-      ? [['es-ES-AlvaroNeural','Alvaro (erkak)'],['es-MX-DaliaNeural','Dalia (ayol)']]
+      ? [['es-ES-AlvaroNeural','Alvaro (erkak)'],['es-MX-DaliaNeural','Dalia (ayol)'],['gemini:Kore','Gemini Kore'],['gemini:Puck','Gemini Puck']]
       : [['uz-UZ-SardorNeural','Sardor (erkak)'],['uz-UZ-MadinaNeural','Madina (ayol)'],['gemini:Kore','Gemini Kore'],['gemini:Puck','Gemini Puck']];
   $('importVoice').innerHTML = base.map(v => `<option value="${esc(v[0])}">${esc(v[1])}</option>`).join('');
+}
+
+async function generateManualPlan() {
+  const topic = $('planTopic').value.trim();
+  if (topic.length < 3) { alert('Video mavzusini kiriting'); return; }
+  const button = $('planButton');
+  button.disabled = true;
+  button.textContent = 'AI reja tuzyapti...';
+  $('planStatus').textContent = '20 ta ssenariy qismi va rasm promptlari tayyorlanmoqda.';
+  try {
+    const data = await api('/api/manual-plan', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic, language:$('planLanguage').value, count:20})});
+    PLAN_DATA = data;
+    $('planTitle').textContent = data.title;
+    $('importNarration').value = data.segments.map(x => x.text).join(' ');
+    $('promptList').innerHTML = data.segments.map(x =>
+      `<article class="rounded-lg border border-slate-700/60 bg-black/20 p-2.5"><b class="text-violet-300">${String(x.number).padStart(3,'0')}</b><p class="text-slate-200 mt-1">${esc(x.image_prompt)}</p><p class="text-slate-500 mt-1">${esc(x.text)}</p></article>`
+    ).join('');
+    $('planResults').classList.remove('hidden');
+    $('planStatus').textContent = 'Tayyor: 20 ta prompt. Rasmlarni 001–020 nomlab bitta papkaga joylang.';
+    $('planStatus').className = 'sm:col-span-2 text-xs text-emerald-300';
+  } catch (e) {
+    $('planStatus').textContent = e.message;
+    $('planStatus').className = 'sm:col-span-2 text-xs text-rose-400';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'AI plan tuzsin';
+  }
+}
+
+function downloadPlan() {
+  if (!PLAN_DATA) return;
+  const body = [
+    PLAN_DATA.title,
+    '',
+    ...PLAN_DATA.segments.flatMap(x => [
+      `${String(x.number).padStart(3,'0')}. ${x.image_prompt}`,
+      `Ovoz matni: ${x.text}`,
+      ''
+    ])
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([body], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'video-prompts-20.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function invalidateManualPlan() {
+  if (!PLAN_DATA) return;
+  PLAN_DATA = null;
+  $('planResults').classList.add('hidden');
+  $('importNarration').value = '';
+  $('planStatus').textContent = 'Mavzu yoki til o‘zgardi. Yangi prompt olish uchun plan qayta tuzing.';
+  $('planStatus').className = 'sm:col-span-2 text-xs text-amber-300';
 }
 
 function onMusic() { $('musicFileBox').classList.toggle('hidden', $('music').value !== 'file'); }
@@ -657,7 +763,9 @@ async function startImportJob() {
   if (!audioFile && !narration) { alert('Ovoz faylini tanlang yoki ovoz matnini kiriting'); return; }
   try {
     const d = await api('/api/import-job', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
-      image_dir:imageDir, audio_file:audioFile, narration:narration,
+      title:PLAN_DATA ? PLAN_DATA.title : 'Import video',
+      image_dir:imageDir, expected_images:PLAN_DATA ? PLAN_DATA.segments.length : null,
+      audio_file:audioFile, narration:narration,
       voice:$('importVoice').value, language:$('importLanguage').value,
       caption_mode:$('importCaption').value, transition:$('importTransition').value,
       music:$('importMusic').value, music_volume:18
@@ -727,6 +835,7 @@ async function poll() {
 }
 
 (async function init() {
+  selectWorkflow('home');
   OPTS = await api('/api/options');
   $('appVersion').textContent = OPTS.app_version;
   if ($('updateVersion')) $('updateVersion').textContent = OPTS.app_version;
@@ -734,12 +843,15 @@ async function poll() {
   fillImportVoices();
   $('language').addEventListener('change', fillVoices);
   $('importLanguage').addEventListener('change', fillImportVoices);
+  $('planTopic').addEventListener('input', invalidateManualPlan);
+  $('planLanguage').addEventListener('change', invalidateManualPlan);
   $('genre').addEventListener('change', onGenre); onGenre();
   $('music').addEventListener('change', onMusic); onMusic();
   $('music_volume').addEventListener('input', () => { $('musicVolLbl').textContent = $('music_volume').value; });
   refreshApp(); setTimeout(refreshApp, 800);
   $('rate').addEventListener('input', () => { const v=+$('rate').value; $('rateLbl').textContent=(v>=0?'+':'')+v+'%'; });
   $('flow_target').innerHTML = Object.entries(OPTS.flow_targets).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  setMode('api');
   const s = await api('/api/settings');
   renderKeys(s.keys);
   showSaved(s.images);

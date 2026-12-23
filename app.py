@@ -6,7 +6,6 @@ import hashlib
 import tempfile
 import os
 from pathlib import Path
-from pathlib import Path
 import httpx
 from typing import Literal
 
@@ -18,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from config import APP_VERSION, DEFAULT_MODELS, FLOW_TARGETS, PROJECTS_DIR, RES_DIR, VOICES
 from core import pipeline
+from core.script import parse_json
 from core.images import NAMES, ImageError, ImagePool
 from core.keys import KeyManager
 from core.settings import store
@@ -79,7 +79,9 @@ class UpdateSettings(BaseModel):
 
 
 class ImportRequest(BaseModel):
+    title: str = Field(default="Import video", max_length=200)
     image_dir: str = Field(min_length=1)
+    expected_images: int | None = Field(default=None, ge=1, le=100)
     audio_file: str = ""
     narration: str = ""
     voice: str = ""
@@ -90,6 +92,12 @@ class ImportRequest(BaseModel):
     music: Literal["off", "auto", "file"] = "off"
     music_volume: int = Field(default=18, ge=0, le=100)
     music_file: str = ""
+
+
+class ManualPlanRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=300)
+    language: Literal["English", "Spanish", "Uzbek"] = "Uzbek"
+    count: int = Field(default=20, ge=1, le=100)
 
 
 @app.get("/")
@@ -300,6 +308,13 @@ async def create_import_job(req: ImportRequest):
     audio_file = Path(req.audio_file).expanduser() if req.audio_file else None
     if not image_dir.exists() or not image_dir.is_dir():
         raise HTTPException(400, "Rasm papkasi topilmadi")
+    image_count = len(pipeline._natural_sorted_images(image_dir))
+    if image_count == 0:
+        raise HTTPException(400, "Tanlangan papkada rasm yo'q")
+    if image_count > 100:
+        raise HTTPException(400, "Bitta montaj uchun eng ko'p 100 ta rasm tanlash mumkin")
+    if req.expected_images is not None and image_count != req.expected_images:
+        raise HTTPException(400, f"Bu reja uchun {req.expected_images} ta rasm kerak, papkada {image_count} ta topildi")
     if audio_file is not None and not audio_file.is_file():
         raise HTTPException(400, "Ovoz fayli topilmadi")
     if not req.narration.strip() and audio_file is None:
@@ -307,10 +322,51 @@ async def create_import_job(req: ImportRequest):
     if not re.fullmatch(r"[+-]\d{1,2}%", req.rate):
         raise HTTPException(400, "Tezlik formati noto'g'ri")
     params = req.model_dump()
-    params["topic"] = req.narration.strip()[:300] or "Import video"
+    params["topic"] = req.title.strip() or req.narration.strip()[:300] or "Import video"
     params["image_mode"] = "import"
     job = pipeline.start_import_job(params)
     return {"id": job.id}
+
+
+@app.post("/api/manual-plan")
+def create_manual_plan(req: ManualPlanRequest):
+    if not store.get_keys():
+        raise HTTPException(400, "Avval Sozlamalardan Gemini/Groq/OpenRouter API kalitini qo'shing.")
+    km = KeyManager(store)
+    try:
+        response = km.complete(
+            "You are a professional YouTube writer and storyboard artist. Return only valid JSON.",
+            f"""Create a complete short YouTube narration and storyboard about "{req.topic}".
+Write narration in {req.language}. Return exactly {req.count} numbered scenes, suitable for downloading/generating images one by one.
+Every scene must have one concise narration segment (1-2 natural spoken sentences) and one highly descriptive English image-generation prompt.
+Keep visual characters, color palette and art direction consistent across all scenes. Prompts must describe one 16:9 cinematic image, with no text, words, letters, logos or watermarks.
+Return this JSON shape only:
+{{"title":"video title","segments":[{{"text":"narration","image_prompt":"English image prompt"}}]}}
+There must be exactly {req.count} segments.""",
+            temperature=0.75,
+            max_tokens=12000,
+            json_mode=True,
+        )
+        try:
+            data = parse_json(response)
+        except ValueError as e:
+            raise HTTPException(502, "AI reja javobini o'qib bo'lmadi: " + str(e))
+        raw_segments = data.get("segments")
+        if not isinstance(raw_segments, list) or len(raw_segments) != req.count:
+            raise HTTPException(502, f"AI aynan {req.count} ta sahna bermadi. Qaytadan urinib ko'ring.")
+        segments = []
+        for i, item in enumerate(raw_segments, 1):
+            if not isinstance(item, dict):
+                raise HTTPException(502, f"{i}-sahna formati noto'g'ri")
+            text = str(item.get("text") or "").strip()
+            prompt = str(item.get("image_prompt") or item.get("prompt") or "").strip()
+            if not text or not prompt:
+                raise HTTPException(502, f"{i}-sahnada ovoz matni yoki rasm prompti yo'q")
+            segments.append({"number": i, "text": text, "image_prompt": prompt})
+        return {"title": str(data.get("title") or req.topic).strip(), "topic": req.topic,
+                "language": req.language, "segments": segments}
+    finally:
+        km.close()
 
 
 @app.get("/api/jobs")

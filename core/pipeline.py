@@ -8,8 +8,6 @@ import time
 import traceback
 import uuid
 import wave
-import array
-import math
 from pathlib import Path
 
 from config import FLOW_TARGETS, PROJECTS_DIR
@@ -80,6 +78,8 @@ def resume_job(job_id: str) -> Job:
     state = _load_state(PROJECTS_DIR / job_id)
     if not state.get("params"):
         raise ValueError("Bu loyihani davom ettirib bo'lmaydi")
+    if state["params"].get("image_mode") == "import":
+        return start_import_job(state["params"], job_id)
     return start_job(state["params"], job_id)
 
 
@@ -218,7 +218,7 @@ def _run_import(job: Job):
             dest = image_dir / f"{i:04d}{source.suffix.lower()}"
             shutil.copy2(source, dest)
             imported_images.append(dest)
-            job.set_stage("images", i / len(imported_images))
+            job.set_stage("images", i / len(images))
 
         audio_dir = job.dir / "audio"
         audio_dir.mkdir(exist_ok=True)
@@ -270,7 +270,7 @@ def _run_import(job: Job):
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
         job.set_stage("video")
-        final, total = video.build_video(
+        _, total = video.build_video(
             job.dir, segments, p.get("caption_mode", "phrase"),
             job.stage_cb("video"), job.log, job.cancel, opts=p,
         )
@@ -420,7 +420,7 @@ def _run(job: Job):
 
         # 4) Montaj
         job.set_stage("video")
-        final, total = video.build_video(
+        _, total = video.build_video(
             job.dir, segments, p.get("caption_mode", "word"), job.stage_cb("video"), job.log, job.cancel, opts=p
         )
 

@@ -32,10 +32,11 @@ Eslatmalar:
 
 ## Foydalanish
 
-1. O'ng paneldan kamida bitta **API kalit** qo'shing (Gemini / Groq / OpenRouter, bepul kalitlar bor). Biri limitga yetsa, dastur keyingisiga o'tadi.
-2. **Video turi**, mavzu, til, ovoz va rejimni tanlang → **Boshlash**.
-3. Progress va loglar real vaqtda ko'rinadi. Tayyor video oynaning o'zida o'ynaydi; **Yuklab olish** va **Papkada ko'rsatish** tugmalari bor.
-4. Ish uzilsa, "Oldingi videolar" dan **Davom ettirish**: tayyor boblar, keyslar, ovozlar va rasmlar qayta yaratilmaydi.
+### Video yaratishning ikki oddiy usuli
+1. **AI prompt + o'zim montaj qilaman**: mavzuni kiriting, dastur 20 ta ovoz matni va inglizcha rasm promptini beradi. `video-prompts-20.txt` ni yuklab oling, rasmlarni `001`–`020` tartibida bitta papkaga joylang, ovoz faylini tanlang va montajni boshlang. Gemini/Edge ovozini ham tanlash mumkin.
+2. **To'liq AI video**: mavzu, til, ovozni tanlang. Dastur AI ssenariy, ovoz, rasm generatsiyasi va montajni bajaradi. Tasvir xizmati va API kalitlari Sozlamalarda sozlanadi.
+
+AI ssenariy/prompt yaratish yoki to'liq AI rejimi uchun avval **Sozlamalar** dan Gemini, Groq yoki OpenRouter API kalitini qo'shing. Tayyor video oynada ko'rinadi; uni yuklab olishingiz yoki papkada ko'rsatishingiz mumkin.
 
 ### Rasm rejimlari
 - **Rejim 1**: lokal (stickman yoki noir kartalar), internet kerak emas.

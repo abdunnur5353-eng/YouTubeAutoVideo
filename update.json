@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
-  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.2.2/YouTubeAutoVideo-Setup.exe",
-  "sha256": "5FA66461B5D0DBD8A6735AE9BDFF5AF6F30C65F76573ED7667C6752BF4C03C79",
-  "notes": "Joriy premium dizayn va rasm/ovoz import montaji qo'shildi; yangilanish o'rnatish oqimi tuzatildi."
+  "version": "1.3.0",
+  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.3.0/YouTubeAutoVideo-Setup.exe",
+  "sha256": "D878A0499D6C96001EC8CA1A43E863A33636128BE6B290D8939C4F697D5CA662",
+  "notes": "Ikki sodda ish uslubi: AI 20 ta ovoz matni va rasm prompti tayyorlaydi, yoki to'liq AI videoni yaratadi."
 }
