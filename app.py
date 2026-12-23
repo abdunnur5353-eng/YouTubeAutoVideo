@@ -10,8 +10,8 @@ import httpx
 from typing import Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -21,6 +21,7 @@ from core.script import parse_json
 from core.images import NAMES, ImageError, ImagePool
 from core.keys import KeyManager
 from core.settings import store
+from core import studio
 
 app = FastAPI(title="YouTube Auto Video")
 app.mount("/projects", StaticFiles(directory=str(PROJECTS_DIR)), name="projects")
@@ -100,6 +101,32 @@ class ManualPlanRequest(BaseModel):
     count: int = Field(default=20, ge=1, le=100)
 
 
+class StudioCreateRequest(BaseModel):
+    track: Literal["detective", "funny", "story"]
+    topic: str = Field(min_length=3, max_length=300)
+    language: Literal["en-US", "uz", "es", "hi", "tr"] = "uz"
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+    questionCount: int = Field(default=15, ge=1, le=30)
+    timerSec: int = Field(default=15, ge=3, le=60)
+    durationMinutes: int = Field(default=5, ge=1, le=30)
+    frameSeconds: int = Field(default=5, ge=3, le=60)
+    visualStyle: Literal["cinematic", "stickman", "horror"] = "cinematic"
+    aspectRatio: Literal["16:9", "9:16", "1:1"] = "16:9"
+    transition: str = "cross_dissolve"
+
+
+class StudioSceneUpdate(BaseModel):
+    voiceover: str | None = Field(default=None, max_length=5000)
+    imagePrompt: str | None = Field(default=None, max_length=5000)
+    overlayText: str | None = Field(default=None, max_length=1000)
+
+
+class StudioSettingsUpdate(BaseModel):
+    transition: str = "cross_dissolve"
+    music: bool = True
+    musicVolume: int = Field(default=18, ge=0, le=60)
+
+
 @app.get("/")
 async def index():
     return FileResponse(
@@ -143,7 +170,7 @@ def _test_key(key_id: str) -> dict:
     key = next((k for k in store.get_keys() if k["id"] == key_id), None)
     if not key:
         raise HTTPException(404, "Kalit topilmadi")
-    km = KeyManager(store)
+    km = studio.StudioKeyManager(store)
     try:
         return km.test(key)
     finally:
@@ -367,6 +394,120 @@ There must be exactly {req.count} segments.""",
                 "language": req.language, "segments": segments}
     finally:
         km.close()
+
+
+@app.get("/api/studio/config")
+def studio_config():
+    keys = store.get_keys()
+    return {
+        "hasGeminiKey": any(key["provider"] == "gemini" for key in keys),
+        "hasAnyAiKey": bool(keys),
+        "keyCount": len(keys),
+        "imageGenerationAvailable": True,
+    }
+
+
+@app.get("/api/studio/projects")
+def studio_projects():
+    return {"projects": studio.list_projects()}
+
+
+@app.post("/api/studio/projects")
+def create_studio_project(req: StudioCreateRequest, background_tasks: BackgroundTasks):
+    if not store.get_keys():
+        raise HTTPException(400, "Gemini/Groq/OpenRouter API kaliti topilmadi. Sozlamalar bo'limida kalit qo'shib, tekshiring.")
+    try:
+        project = studio.create_project(req.model_dump())
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(400, str(exc))
+    background_tasks.add_task(studio.generate_project, project["id"], store)
+    return {"id": project["id"], "status": project["status"]}
+
+
+@app.get("/api/studio/projects/{project_id}")
+def get_studio_project(project_id: str):
+    try:
+        return studio.get_project(project_id)
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/studio/projects/{project_id}/resume")
+def resume_studio_project(project_id: str, background_tasks: BackgroundTasks):
+    if not store.get_keys():
+        raise HTTPException(400, "AI kaliti topilmadi. Sozlamalardan kalit qo'shing.")
+    try:
+        project = studio.queue_project(project_id)
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc))
+    background_tasks.add_task(studio.generate_project, project["id"], store)
+    return {"id": project["id"], "status": project["status"]}
+
+
+@app.put("/api/studio/projects/{project_id}/scenes/{scene_index}")
+def update_studio_scene(project_id: str, scene_index: int, req: StudioSceneUpdate):
+    try:
+        return studio.update_scene(project_id, scene_index, req.model_dump(exclude_unset=True))
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.put("/api/studio/projects/{project_id}/settings")
+def update_studio_settings(project_id: str, req: StudioSettingsUpdate):
+    try:
+        return studio.update_settings(project_id, req.model_dump())
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/studio/projects/{project_id}/generate-images")
+def generate_studio_images(project_id: str, background_tasks: BackgroundTasks):
+    try:
+        project = studio.mark_images_queued(project_id)
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(409, str(exc))
+    background_tasks.add_task(studio.generate_images, project_id, store)
+    return {"status": project["mediaProgress"]["status"], "total": project["mediaProgress"]["total"]}
+
+
+@app.post("/api/studio/projects/{project_id}/scenes/{scene_index}/upload")
+async def upload_studio_media(project_id: str, scene_index: int, file: UploadFile = File(...)):
+    try:
+        content = await file.read(80 * 1024 * 1024 + 1)
+        project = studio.save_uploaded_media(project_id, scene_index, file.filename or "", content)
+        return {"ok": True, "scene": next(scene for scene in project["scenes"] if scene["index"] == scene_index)}
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    finally:
+        await file.close()
+
+
+@app.get("/api/studio/projects/{project_id}/export/{kind}")
+def export_studio_project(project_id: str, kind: Literal["json", "txt", "script", "image-prompts", "voiceover", "timeline"]):
+    try:
+        project = studio.get_project(project_id)
+        body, media_type, filename = studio.export_content(project, kind)
+    except FileNotFoundError:
+        raise HTTPException(404, "Loyiha topilmadi")
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    return Response(
+        body,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.get("/api/jobs")

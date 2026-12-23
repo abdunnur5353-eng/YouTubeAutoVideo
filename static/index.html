@@ -48,6 +48,19 @@
   #logs { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
   ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background:#25314f; border-radius: 8px; }
   #updateBanner { background: linear-gradient(90deg, rgba(99,102,241,.20), rgba(217,70,239,.10)); }
+  .studio-step { border:1px solid rgba(148,163,184,.16); background:rgba(7,11,22,.55); color:#94a3b8; }
+  .studio-step.active { border-color:rgba(248,113,113,.65); background:linear-gradient(135deg,rgba(127,29,29,.28),rgba(17,24,39,.92)); color:#fff; }
+  .studio-step.done { border-color:rgba(52,211,153,.28); color:#a7f3d0; }
+  .studio-accent { color:#fca5a5; }
+  .studio-panel { scroll-margin-top:16px; }
+  @media (max-width:720px) {
+    .sidebar { width:68px; padding:12px 7px; }
+    .side-logo { justify-content:center; padding-left:0; padding-right:0; }
+    .side-logo>div:nth-child(2), .side-link span:nth-child(2), .sidebar>div:last-child { display:none; }
+    .side-link { justify-content:center; padding:12px 6px; }
+    .app-shell { margin-left:68px; }
+    .main-content { padding:12px 10px 36px; }
+  }
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
@@ -57,10 +70,11 @@
     <div><div class="font-bold text-sm">Auto Video</div><div class="text-[10px] text-slate-500">STUDIO</div></div>
   </div>
   <nav>
-    <button type="button" class="side-link active" onclick="showSection('home')"><span>⌂</span><span>Bosh sahifa</span></button>
-    <button type="button" class="side-link" onclick="showSection('create')"><span>＋</span><span>Video yaratish</span></button>
-    <button type="button" class="side-link" onclick="showSection('library')"><span>▣</span><span>Loyihalar</span></button>
-    <button type="button" class="side-link" onclick="showSection('settings')"><span>⚙</span><span>Sozlamalar</span></button>
+    <button type="button" data-section="home" class="side-link active" onclick="showSection('home')"><span>⌂</span><span>Bosh sahifa</span></button>
+    <button type="button" data-section="create" class="side-link" onclick="showSection('create')"><span>＋</span><span>Video yaratish</span></button>
+    <button type="button" data-section="library" class="side-link" onclick="showSection('library')"><span>▣</span><span>Loyihalar</span></button>
+    <button type="button" data-section="detective" class="side-link" onclick="showSection('detective')"><span>🕵</span><span>Quiz Studio</span></button>
+    <button type="button" data-section="settings" class="side-link" onclick="showSection('settings')"><span>⚙</span><span>Sozlamalar</span></button>
   </nav>
   <div class="absolute left-4 right-4 bottom-5 rounded-xl border border-slate-700/50 bg-slate-900/60 p-3">
     <div class="text-xs font-semibold">Premium Studio</div>
@@ -317,6 +331,110 @@
         <a id="dlBtn" class="inline-block mt-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl px-5 py-2.5 font-semibold" href="#">⬇ Yuklab olish (.mp4)</a>
         <button id="revealBtn" type="button" class="appOnly hidden mt-3 ml-2 bg-slate-700 hover:bg-slate-600 rounded-xl px-5 py-2.5 font-semibold">📁 Papkada ko'rsatish</button>
       </section>
+
+      <section id="detectiveStudioSection" class="hidden space-y-5">
+        <div class="card p-5 sm:p-7 border-red-400/20 bg-gradient-to-br from-red-950/25 via-slate-900/70 to-slate-950/80">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-[.22em] studio-accent">AI production workspace</p>
+              <h2 class="text-3xl font-bold mt-2">DETECTIVE QUIZ STUDIO</h2>
+              <p class="text-sm text-slate-400 mt-2 max-w-3xl">Bitta mavzudan mantiqiy viktorina yoki to'liq hikoya ishlab chiqing. Promptlar, media holati va montaj timeline'i bitta lokal loyihada saqlanadi.</p>
+            </div>
+            <div class="min-w-[220px]">
+              <label class="lbl">Saqlangan loyiha</label>
+              <select id="studioProjectSelect" class="inp" onchange="studioSelectProject(this.value)"><option value="">Yangi loyiha</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="studioConfigWarning" class="hidden card p-4 border-amber-400/30 bg-amber-950/20">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><p class="font-semibold text-amber-200">AI API kaliti kerak</p><p id="studioConfigMessage" class="text-xs text-slate-300 mt-1">Sozlamalarda Gemini kalitini saqlang va tekshiring. Zaxira sifatida Groq yoki OpenRouter ham ishlaydi.</p></div>
+            <button type="button" onclick="showSection('settings')" class="rounded-lg bg-amber-600/80 px-4 py-2 text-sm font-semibold">Sozlamalarni ochish</button>
+          </div>
+        </div>
+        <div id="studioNotice" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <button type="button" data-studio-step="1" class="studio-step active rounded-xl p-3 text-left" onclick="studioGoStep(1)"><span class="block text-[10px] uppercase tracking-widest">01</span><b class="text-sm">Sozlamalar</b></button>
+          <button type="button" data-studio-step="2" class="studio-step rounded-xl p-3 text-left" onclick="studioGoStep(2)"><span class="block text-[10px] uppercase tracking-widest">02</span><b class="text-sm">Promptlar</b></button>
+          <button type="button" data-studio-step="3" class="studio-step rounded-xl p-3 text-left" onclick="studioGoStep(3)"><span class="block text-[10px] uppercase tracking-widest">03</span><b class="text-sm">Media</b></button>
+          <button type="button" data-studio-step="4" class="studio-step rounded-xl p-3 text-left" onclick="studioGoStep(4)"><span class="block text-[10px] uppercase tracking-widest">04</span><b class="text-sm">Montaj</b></button>
+          <button type="button" data-studio-step="5" class="studio-step rounded-xl p-3 text-left" onclick="studioGoStep(5)"><span class="block text-[10px] uppercase tracking-widest">05</span><b class="text-sm">Eksport</b></button>
+        </div>
+
+        <section id="studioPanel1" class="studio-panel card p-5 space-y-4">
+          <div><p class="text-xs uppercase tracking-widest studio-accent">01 / Brief</p><h3 class="text-xl font-bold mt-1">Loyiha sozlamalari</h3><p class="text-xs text-slate-400 mt-1">Faqat mavzuni bering — qolgan ishlab chiqarish qarorlarini AI tayyorlaydi.</p></div>
+          <div class="grid md:grid-cols-3 gap-3">
+            <div class="md:col-span-3"><label class="lbl">Mavzu</label><input id="studioTopic" class="inp" maxlength="300" placeholder="Masalan: Muzeydagi yo'qolgan toj siri"></div>
+            <div><label class="lbl">Yo'nalish</label><select id="studioTrack" class="inp" onchange="studioTrackChanged()"><option value="detective">🕵 Detective Quiz</option><option value="funny">😄 Funny Quiz</option><option value="story">🎬 Story / Stickman / Horror</option></select></div>
+            <div><label class="lbl">Video tili</label><select id="studioLanguage" class="inp"><option value="uz">O'zbekcha</option><option value="en-US">English (US)</option><option value="es">Español</option><option value="hi">Hindi</option><option value="tr">Türkçe</option></select></div>
+            <div><label class="lbl">Qiyinlik</label><select id="studioDifficulty" class="inp"><option value="easy">Oson</option><option value="medium" selected>O'rta</option><option value="hard">Qiyin</option></select></div>
+            <div class="studio-quiz-setting"><label class="lbl">Savollar soni (1–30)</label><input id="studioQuestionCount" type="number" min="1" max="30" value="15" class="inp"></div>
+            <div class="studio-quiz-setting"><label class="lbl">Har savol taymeri (soniya)</label><input id="studioTimer" type="number" min="3" max="60" value="15" class="inp"></div>
+            <div class="studio-story-setting hidden"><label class="lbl">Davomiylik (daqiqa)</label><input id="studioDuration" type="number" min="1" max="30" value="5" class="inp" oninput="studioEstimate()"></div>
+            <div class="studio-story-setting hidden"><label class="lbl">Har kadr (soniya)</label><input id="studioFrameSeconds" type="number" min="3" max="60" value="5" class="inp" oninput="studioEstimate()"></div>
+            <div><label class="lbl">Tasvir uslubi</label><select id="studioVisualStyle" class="inp"><option value="cinematic">Cinematic noir</option><option value="stickman">Minimal stickman</option><option value="horror">Atmospheric horror</option></select></div>
+            <div><label class="lbl">Kadr nisbati</label><select id="studioAspect" class="inp"><option value="16:9">16:9 YouTube</option><option value="9:16">9:16 Shorts</option><option value="1:1">1:1 Square</option></select></div>
+            <div id="studioFrameEstimate" class="studio-story-setting hidden self-end rounded-xl border border-slate-700/70 bg-black/20 px-3 py-3 text-xs text-slate-300"></div>
+          </div>
+          <div class="rounded-xl border border-red-400/15 bg-red-950/10 p-3 text-xs text-slate-400">
+            Gemini limiti model va akkauntga qarab farq qiladi. Studio so'rovlarni bloklarga ajratadi, progressni lokal saqlaydi va Gemini 429/503 javoblarida kutish, zaxira model hamda API kalit rotatsiyasini qo'llaydi. Lokal himoya limiti standart: 5 RPM / 20k taxminiy TPM / 20 RPD; `YAV_GEMINI_RPM`, `YAV_GEMINI_TPM`, `YAV_GEMINI_RPD` bilan o'zgartiring. Google akkauntingizdagi aniq limit ustun hisoblanadi.
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="studioStartButton" type="button" onclick="studioStart()" class="rounded-xl bg-gradient-to-r from-red-700 to-rose-600 px-6 py-3 font-semibold shadow-lg shadow-red-950/40">✦ AI bilan yaratish</button>
+            <p class="self-center text-xs text-slate-500">Gemini kaliti Sozlamalarda saqlanadi va brauzerga qaytarilmaydi.</p>
+          </div>
+        </section>
+
+        <section id="studioPanel2" class="studio-panel card p-5 hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><p class="text-xs uppercase tracking-widest studio-accent">02 / AI generation</p><h3 class="text-xl font-bold mt-1">Ssenariy va promptlar</h3><p id="studioGenerationStatus" class="text-xs text-slate-400 mt-1">Loyiha tanlanmagan</p></div>
+            <div class="flex gap-2"><button id="studioResumeButton" type="button" onclick="studioResume()" class="hidden rounded-lg bg-amber-600/80 px-3 py-2 text-xs font-semibold">Davom ettirish</button><button type="button" onclick="studioCopyAll('image-prompts')" class="rounded-lg bg-slate-700 px-3 py-2 text-xs">Barcha rasm promptini nusxalash</button></div>
+          </div>
+          <div class="h-2 overflow-hidden rounded-full bg-slate-800"><div id="studioProgressBar" class="h-full w-0 bg-gradient-to-r from-red-600 to-amber-400 transition-all"></div></div>
+          <div id="studioError" class="hidden rounded-xl border border-rose-400/30 bg-rose-950/20 p-3 text-sm text-rose-200"></div>
+          <div id="studioQuality" class="flex flex-wrap gap-2"></div>
+          <div id="studioSceneEditor" class="space-y-2"></div>
+          <div class="flex justify-end"><button type="button" onclick="studioGoStep(3)" class="rounded-xl bg-red-700 px-5 py-2.5 font-semibold">Media bosqichiga →</button></div>
+        </section>
+
+        <section id="studioPanel3" class="studio-panel card p-5 hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><p class="text-xs uppercase tracking-widest studio-accent">03 / Assets</p><h3 class="text-xl font-bold mt-1">Media va fon dizayni</h3><p class="text-xs text-slate-400 mt-1">AI barcha sahna fonlarini prompt bo'yicha yaratadi yoki o'zingiz rasm/video yuklang.</p></div>
+            <button id="studioGenerateImagesButton" type="button" onclick="studioGenerateImages()" class="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold">✦ Kutayotgan rasmlarni yaratish</button>
+          </div>
+          <p id="studioMediaProgress" class="text-xs text-slate-400"></p>
+          <div id="studioMediaList" class="grid md:grid-cols-2 gap-3"></div>
+          <div class="flex justify-end"><button type="button" onclick="studioGoStep(4)" class="rounded-xl bg-red-700 px-5 py-2.5 font-semibold">Montaj timeline'iga →</button></div>
+        </section>
+
+        <section id="studioPanel4" class="studio-panel card p-5 hidden space-y-4">
+          <div><p class="text-xs uppercase tracking-widest studio-accent">04 / Edit</p><h3 class="text-xl font-bold mt-1">Video timeline va montaj</h3><p class="text-xs text-slate-400 mt-1">Har bir scene FFmpeg/render worker uchun vaqt, matn, asset, audio yo'riqnomasi va o'tish bilan eksport qilinadi.</p></div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div><label class="lbl">O'tish</label><select id="studioTransition" class="inp"><option value="cross_dissolve">Cross dissolve</option><option value="fade">Fade</option><option value="cut">Cut</option><option value="wipe">Wipe</option><option value="slide">Slide</option><option value="mix">Mix</option></select></div>
+            <label class="flex items-center gap-2 self-end rounded-xl border border-slate-700 p-3 text-sm"><input id="studioMusic" type="checkbox" checked class="h-4 w-4 accent-red-500"> Suspense fon musiqasi</label>
+            <div><label class="lbl">Musiqa balandligi: <span id="studioMusicVolumeLabel">18</span>%</label><input id="studioMusicVolume" type="range" min="0" max="60" value="18" class="w-full" oninput="$('studioMusicVolumeLabel').textContent=this.value"></div>
+          </div>
+          <button type="button" onclick="studioSaveEditSettings()" class="rounded-lg bg-slate-700 px-4 py-2 text-sm">Montaj sozlamalarini saqlash</button>
+          <div id="studioTimeline" class="max-h-[55vh] overflow-y-auto space-y-2 pr-1"></div>
+          <div class="flex justify-end"><button type="button" onclick="studioGoStep(5)" class="rounded-xl bg-red-700 px-5 py-2.5 font-semibold">Eksportga →</button></div>
+        </section>
+
+        <section id="studioPanel5" class="studio-panel card p-5 hidden space-y-4">
+          <div><p class="text-xs uppercase tracking-widest studio-accent">05 / Delivery</p><h3 class="text-xl font-bold mt-1">Eksport markazi</h3><p class="text-xs text-slate-400 mt-1">To'liq production package, alohida skriptlar yoki montaj manifestini yuklab oling.</p></div>
+          <div id="studioExportSummary" class="grid sm:grid-cols-3 gap-3"></div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <a class="rounded-xl border border-red-400/20 bg-red-950/20 p-4 hover:border-red-300/50" data-studio-export="json"><b>Production package</b><span class="block text-xs text-slate-400 mt-1">Barcha loyiha ma'lumoti · JSON</span></a>
+            <a class="rounded-xl border border-slate-700 bg-black/20 p-4 hover:border-slate-500" data-studio-export="txt"><b>To'liq paket</b><span class="block text-xs text-slate-400 mt-1">Ovoz, rasm promptlari va timeline · TXT</span></a>
+            <a class="rounded-xl border border-slate-700 bg-black/20 p-4 hover:border-slate-500" data-studio-export="script"><b>Ovoz matni</b><span class="block text-xs text-slate-400 mt-1">To'liq narration · TXT</span></a>
+            <a class="rounded-xl border border-slate-700 bg-black/20 p-4 hover:border-slate-500" data-studio-export="image-prompts"><b>Rasm promptlari</b><span class="block text-xs text-slate-400 mt-1">Raqamlangan bloklar · TXT</span></a>
+            <a class="rounded-xl border border-slate-700 bg-black/20 p-4 hover:border-slate-500" data-studio-export="voiceover"><b>Voiceover / TTS</b><span class="block text-xs text-slate-400 mt-1">Har scene uchun matn va ovoz rejasi · TXT</span></a>
+            <a class="rounded-xl border border-slate-700 bg-black/20 p-4 hover:border-slate-500" data-studio-export="timeline"><b>Timeline manifest</b><span class="block text-xs text-slate-400 mt-1">FFmpeg/render worker uchun · JSON</span></a>
+          </div>
+          <p class="rounded-xl border border-amber-400/15 bg-amber-950/10 p-3 text-xs text-slate-400">TTS promptlari, vaqtlar va media asset yo'llari tayyor. Hozirgi eksport montaj worker'iga manifest beradi; bu bosqichda yakuniy MP4 render qilinmaydi.</p>
+        </section>
+      </section>
     </div>
 
     <!-- O'NG USTUN -->
@@ -432,10 +550,23 @@ function refreshApp() {
 window.addEventListener('pywebviewready', refreshApp);
 
 function showSection(section) {
-  document.querySelectorAll('.side-link').forEach(e => e.classList.remove('active'));
-  const links = document.querySelectorAll('.side-link');
+  document.querySelectorAll('.side-link').forEach(e => e.classList.toggle('active', e.dataset.section === section));
+  $('detectiveStudioSection').classList.toggle('hidden', section !== 'detective');
+  if (section === 'detective') {
+    $('workflowColumn').classList.remove('hidden');
+    $('workflowColumn').classList.add('lg:col-span-3');
+    $('settingsColumn').classList.add('hidden');
+    $('homeSection').classList.add('hidden');
+    $('importSection').classList.add('hidden');
+    $('fullAISection').classList.add('hidden');
+    $('progressCard').classList.add('hidden');
+    $('resultCard').classList.add('hidden');
+    studioGoStep(STUDIO_STEP || 1);
+    studioRefreshProjects();
+    $('detectiveStudioSection').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
   if (section === 'create') {
-    if (links[1]) links[1].classList.add('active');
     $('workflowColumn').classList.remove('hidden');
     $('workflowColumn').classList.add('lg:col-span-3');
     $('homeSection').classList.remove('hidden');
@@ -444,7 +575,6 @@ function showSection(section) {
     $('settingsColumn').classList.add('hidden');
     $('homeSection').scrollIntoView({behavior:'smooth', block:'start'});
   } else if (section === 'library') {
-    if (links[2]) links[2].classList.add('active');
     $('workflowColumn').classList.add('hidden');
     $('settingsColumn').classList.remove('hidden');
     $('settingsColumn').classList.add('lg:col-span-3');
@@ -453,7 +583,6 @@ function showSection(section) {
     $('fullAISection').classList.add('hidden');
     document.getElementById('history').closest('section').scrollIntoView({behavior:'smooth', block:'start'});
   } else if (section === 'settings') {
-    if (links[3]) links[3].classList.add('active');
     $('workflowColumn').classList.add('hidden');
     $('settingsColumn').classList.remove('hidden');
     $('settingsColumn').classList.add('lg:col-span-3');
@@ -462,7 +591,6 @@ function showSection(section) {
     $('fullAISection').classList.add('hidden');
     $('settingsColumn').scrollIntoView({behavior:'smooth'});
   } else {
-    if (links[0]) links[0].classList.add('active');
     $('workflowColumn').classList.remove('hidden');
     $('workflowColumn').classList.add('lg:col-span-3');
     $('settingsColumn').classList.add('hidden');
@@ -474,6 +602,7 @@ function showSection(section) {
 }
 
 function selectWorkflow(workflow) {
+  $('detectiveStudioSection').classList.add('hidden');
   $('workflowColumn').classList.remove('hidden');
   $('workflowColumn').classList.add('lg:col-span-3');
   $('homeSection').classList.toggle('hidden', workflow !== 'home');
@@ -834,6 +963,339 @@ async function poll() {
   } catch (e) { /* server vaqtincha band — keyingi so'rovda qayta uriniladi */ }
 }
 
+let STUDIO_PROJECT_ID = '';
+let STUDIO_DATA = null;
+let STUDIO_STEP = 1;
+let STUDIO_POLL_TIMER = null;
+let STUDIO_MEDIA_TIMER = null;
+let STUDIO_POLL_BUSY = false;
+
+function studioNotice(message, tone='error') {
+  const box = $('studioNotice');
+  box.textContent = message;
+  box.className = 'rounded-xl border px-4 py-3 text-sm ' + (tone === 'error'
+    ? 'border-rose-400/30 bg-rose-950/25 text-rose-200'
+    : 'border-emerald-400/25 bg-emerald-950/20 text-emerald-200');
+  box.classList.remove('hidden');
+}
+
+function studioHideNotice() { $('studioNotice').classList.add('hidden'); }
+
+async function studioCheckConfig() {
+  const cfg = await api('/api/studio/config');
+  const warning = $('studioConfigWarning');
+  warning.classList.toggle('hidden', cfg.hasAnyAiKey);
+  if (!cfg.hasAnyAiKey) {
+    $('studioConfigMessage').textContent = 'Kalit yo‘q. Sozlamalarda Gemini kalitini saqlang va tekshiring; Groq/OpenRouter ham zaxira sifatida qo‘shilishi mumkin.';
+  } else if (!cfg.hasGeminiKey) {
+    warning.classList.remove('hidden');
+    $('studioConfigMessage').textContent = 'Gemini kaliti topilmadi; saqlangan boshqa AI provayder ishlaydi. Gemini free-tier throttling faqat Gemini kalitlariga qo‘llanadi.';
+  }
+  return cfg;
+}
+
+async function studioRefreshProjects() {
+  try {
+    const data = await api('/api/studio/projects');
+    const select = $('studioProjectSelect');
+    const current = STUDIO_PROJECT_ID;
+    select.innerHTML = '<option value="">Yangi loyiha</option>' + data.projects.map(p =>
+      `<option value="${esc(p.id)}">${esc(p.title)} · ${esc(p.status)}</option>`).join('');
+    if (current && data.projects.some(p => p.id === current)) select.value = current;
+    await studioCheckConfig();
+  } catch (e) {
+    studioNotice('Loyihalar ro‘yxatini yuklab bo‘lmadi: ' + e.message);
+  }
+}
+
+function studioTrackChanged() {
+  const story = $('studioTrack').value === 'story';
+  document.querySelectorAll('.studio-story-setting').forEach(el => el.classList.toggle('hidden', !story));
+  document.querySelectorAll('.studio-quiz-setting').forEach(el => el.classList.toggle('hidden', story));
+  studioEstimate();
+}
+
+function studioEstimate() {
+  const mins = Math.max(1, +$('studioDuration').value || 1);
+  const seconds = Math.max(3, +$('studioFrameSeconds').value || 5);
+  const count = Math.ceil(mins * 60 / seconds);
+  const tooMany = count > 120;
+  $('studioFrameEstimate').textContent = `Taxminiy sahnalar: ${count} · Har biri ${seconds}s${tooMany ? ' — 120 limitdan oshdi, kadr vaqtini uzaytiring' : ''}`;
+  $('studioFrameEstimate').classList.toggle('text-rose-300', tooMany);
+  $('studioFrameEstimate').classList.toggle('text-slate-300', !tooMany);
+}
+
+function studioGoStep(step) {
+  if (step > 1 && !STUDIO_PROJECT_ID) {
+    studioNotice('Avval 1-bosqichda loyiha yarating yoki saqlangan loyihani tanlang.');
+    return;
+  }
+  STUDIO_STEP = Math.max(1, Math.min(5, step));
+  for (let i=1; i<=5; i++) {
+    $('studioPanel' + i).classList.toggle('hidden', i !== STUDIO_STEP);
+    const button = document.querySelector(`[data-studio-step="${i}"]`);
+    button.classList.toggle('active', i === STUDIO_STEP);
+    button.classList.toggle('done', !!STUDIO_DATA && i < STUDIO_STEP);
+  }
+  if (STUDIO_STEP === 4) studioRenderTimeline();
+  if (STUDIO_STEP === 5) studioRenderExportSummary();
+}
+
+async function studioStart() {
+  studioHideNotice();
+  const button = $('studioStartButton');
+  button.disabled = true;
+  try {
+    const cfg = await studioCheckConfig();
+    if (!cfg.hasAnyAiKey) {
+      throw new Error('Generatsiyadan oldin Sozlamalarda kamida bitta Gemini, Groq yoki OpenRouter kalitini saqlang va tekshiring.');
+    }
+    const body = {
+      track: $('studioTrack').value,
+      topic: $('studioTopic').value.trim(),
+      language: $('studioLanguage').value,
+      difficulty: $('studioDifficulty').value,
+      questionCount: +$('studioQuestionCount').value,
+      timerSec: +$('studioTimer').value,
+      durationMinutes: +$('studioDuration').value,
+      frameSeconds: +$('studioFrameSeconds').value,
+      visualStyle: $('studioVisualStyle').value,
+      aspectRatio: $('studioAspect').value,
+      transition: $('studioTransition').value
+    };
+    const result = await api('/api/studio/projects', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    STUDIO_PROJECT_ID = result.id;
+    STUDIO_DATA = null;
+    studioGoStep(2);
+    await studioLoadProject();
+    studioStartPolling();
+    studioRefreshProjects();
+  } catch (e) {
+    studioNotice(e.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function studioSelectProject(id) {
+  if (!id) {
+    STUDIO_PROJECT_ID = '';
+    STUDIO_DATA = null;
+    clearInterval(STUDIO_POLL_TIMER);
+    clearInterval(STUDIO_MEDIA_TIMER);
+    studioGoStep(1);
+    $('studioGenerationStatus').textContent = 'Loyiha tanlanmagan';
+    $('studioSceneEditor').innerHTML = '';
+    $('studioMediaList').innerHTML = '';
+    $('studioTimeline').innerHTML = '';
+    return;
+  }
+  STUDIO_PROJECT_ID = id;
+  await studioLoadProject();
+  if (STUDIO_DATA && ['queued','generating'].includes(STUDIO_DATA.status)) studioStartPolling();
+  else clearInterval(STUDIO_POLL_TIMER);
+  studioGoStep(STUDIO_DATA && STUDIO_DATA.scenes.length ? 2 : 1);
+}
+
+async function studioLoadProject() {
+  if (!STUDIO_PROJECT_ID) return;
+  const project = await api('/api/studio/projects/' + encodeURIComponent(STUDIO_PROJECT_ID));
+  STUDIO_DATA = project;
+  studioRenderProject();
+}
+
+function studioStartPolling() {
+  clearInterval(STUDIO_POLL_TIMER);
+  STUDIO_POLL_TIMER = setInterval(studioPollProject, 1800);
+  studioPollProject();
+}
+
+async function studioPollProject() {
+  if (!STUDIO_PROJECT_ID || STUDIO_POLL_BUSY) return;
+  STUDIO_POLL_BUSY = true;
+  try {
+    await studioLoadProject();
+    if (STUDIO_DATA && ['completed','partial','failed'].includes(STUDIO_DATA.status)) {
+      clearInterval(STUDIO_POLL_TIMER);
+      await studioRefreshProjects();
+    }
+    if (STUDIO_DATA && STUDIO_DATA.mediaProgress && STUDIO_DATA.mediaProgress.status !== 'generating') {
+      clearInterval(STUDIO_MEDIA_TIMER);
+    }
+  } catch (e) {
+    studioNotice('Loyiha holatini olishda vaqtinchalik xato: ' + e.message);
+  } finally {
+    STUDIO_POLL_BUSY = false;
+  }
+}
+
+async function studioResume() {
+  if (!STUDIO_PROJECT_ID) return;
+  try {
+    await api('/api/studio/projects/' + encodeURIComponent(STUDIO_PROJECT_ID) + '/resume', {method:'POST'});
+    studioHideNotice();
+    studioStartPolling();
+  } catch (e) { studioNotice(e.message); }
+}
+
+function studioRenderProject() {
+  const p = STUDIO_DATA;
+  if (!p) return;
+  const done = p.progress && p.progress.completed || 0;
+  const total = p.progress && p.progress.total || 0;
+  const percent = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+  $('studioProgressBar').style.width = percent + '%';
+  $('studioGenerationStatus').textContent = `${p.projectMeta.title} · ${p.status} · ${done}/${total} blok birliklari · ${p.scenes.length} sahna`;
+  $('studioError').classList.toggle('hidden', !p.error);
+  $('studioError').textContent = p.error || '';
+  $('studioResumeButton').classList.toggle('hidden', !['partial','failed'].includes(p.status));
+  $('studioResumeButton').disabled = p.status === 'generating';
+  $('studioQuality').innerHTML = (p.qualityChecks || []).map(q =>
+    `<span class="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-2.5 py-1 text-[10px] text-emerald-200">Blok ${q.block}: ${esc(q.status)} · ${esc(q.checks.join(', '))}</span>`).join('');
+  if (!document.activeElement || !document.activeElement.closest('#studioSceneEditor')) $('studioSceneEditor').innerHTML = p.scenes.map(scene => `
+    <details class="rounded-xl border border-slate-700/70 bg-black/20">
+      <summary class="cursor-pointer px-3 py-3 text-sm flex flex-wrap items-center justify-between gap-2"><span><b class="studio-accent">${String(scene.index).padStart(3,'0')}</b> · ${esc(scene.kind)} · ${scene.startSec}–${scene.endSec}s · ${esc(scene.overlayText || scene.voiceover.slice(0,75))}</span><span class="text-[10px] text-slate-500">${esc(scene.mediaStatus)}</span></summary>
+      <div class="space-y-2 border-t border-slate-700/60 p-3">
+        <label class="lbl">Ovoz matni</label><textarea id="studioVoice${scene.index}" rows="3" class="inp text-xs">${esc(scene.voiceover)}</textarea>
+        <label class="lbl">Rasm prompti</label><textarea id="studioPrompt${scene.index}" rows="5" class="inp text-xs">${esc(scene.imagePrompt)}</textarea>
+        <label class="lbl">Ekran matni</label><input id="studioOverlay${scene.index}" class="inp text-xs" value="${esc(scene.overlayText || '')}">
+        <div class="flex flex-wrap gap-2"><button type="button" onclick="studioSaveScene(${scene.index})" class="rounded-lg bg-slate-700 px-3 py-2 text-xs">Tahrirni saqlash</button><button type="button" onclick="studioCopyScenePrompt(${scene.index})" class="rounded-lg bg-slate-800 px-3 py-2 text-xs">Promptni nusxalash</button><span class="self-center text-[10px] text-slate-500">TTS: ${esc(scene.voiceEmotion)} · ${esc(scene.speakingSpeed)}</span></div>
+      </div>
+    </details>`).join('');
+  const mediaDone = p.mediaProgress && p.mediaProgress.completed || 0;
+  const mediaTotal = p.mediaProgress && p.mediaProgress.total || p.scenes.length;
+  $('studioMediaProgress').textContent = `Assetlar: ${mediaDone}/${mediaTotal} tayyor · holat: ${(p.mediaProgress && p.mediaProgress.status) || 'idle'}`;
+  $('studioGenerateImagesButton').disabled = !p.scenes.length || (p.mediaProgress && p.mediaProgress.status === 'generating');
+  $('studioGenerateImagesButton').textContent = p.mediaProgress && p.mediaProgress.status === 'generating' ? 'Rasmlar yaratilmoqda…' : '✦ Kutayotgan rasmlarni yaratish';
+  $('studioMediaList').innerHTML = p.scenes.map(scene => studioMediaCard(scene)).join('');
+  if (p.settings) {
+    $('studioTransition').value = p.settings.transition || 'cross_dissolve';
+    $('studioMusic').checked = p.settings.music !== false;
+    $('studioMusicVolume').value = p.settings.musicVolume == null ? 18 : p.settings.musicVolume;
+    $('studioMusicVolumeLabel').textContent = $('studioMusicVolume').value;
+  }
+  if (STUDIO_STEP === 4) studioRenderTimeline();
+  if (STUDIO_STEP === 5) studioRenderExportSummary();
+}
+
+function studioMediaCard(scene) {
+  let preview = '';
+  if (scene.visualAsset) {
+    const safe = esc(scene.visualAsset);
+    preview = /\.(mp4|webm|mov|m4v)(?:$|\?)/i.test(scene.visualAsset)
+      ? `<video src="${safe}" controls class="mt-2 max-h-48 w-full rounded-lg bg-black"></video>`
+      : `<img src="${safe}" alt="Scene ${scene.index}" loading="lazy" class="mt-2 max-h-48 w-full rounded-lg object-cover">`;
+  }
+  const statusClass = scene.mediaStatus === 'generated' || scene.mediaStatus === 'uploaded' ? 'text-emerald-300' : scene.mediaStatus === 'failed' ? 'text-rose-300' : 'text-amber-200';
+  return `<article class="rounded-xl border border-slate-700/70 bg-black/20 p-3">
+    <div class="flex items-center justify-between gap-2"><b class="text-sm">Scene ${String(scene.index).padStart(3,'0')}</b><span class="${statusClass} text-[10px] uppercase">${esc(scene.mediaStatus)}</span></div>
+    <p class="mt-1 text-xs text-slate-400 line-clamp-2">${esc(scene.overlayText || scene.imagePrompt.slice(0,180))}</p>${preview}
+    ${scene.mediaError ? `<p class="mt-2 text-[10px] text-rose-300">${esc(scene.mediaError)}</p>` : ''}
+    <label class="mt-3 block text-[10px] text-slate-400">Rasm yoki video yuklash<input class="mt-1 block w-full text-xs text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime" onchange="studioUploadMedia(event,${scene.index})"></label>
+  </article>`;
+}
+
+async function studioSaveScene(index) {
+  try {
+    const updated = await api(`/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/scenes/${index}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        voiceover:$('studioVoice'+index).value,
+        imagePrompt:$('studioPrompt'+index).value,
+        overlayText:$('studioOverlay'+index).value
+      })
+    });
+    if (document.activeElement) document.activeElement.blur();
+    STUDIO_DATA = updated; studioRenderProject(); studioNotice(`Scene ${index} o'zgarishlari saqlandi.`, 'ok');
+  } catch (e) { studioNotice('Tahrirni saqlab bo‘lmadi: ' + e.message); }
+}
+
+async function studioCopyScenePrompt(index) {
+  const scene = STUDIO_DATA && STUDIO_DATA.scenes.find(item => item.index === index);
+  if (scene) await studioCopyText(scene.imagePrompt, `Scene ${index} prompti nusxalandi.`);
+}
+
+async function studioCopyAll(kind) {
+  if (!STUDIO_PROJECT_ID) return;
+  try {
+    const response = await fetch(`/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/export/${kind}`);
+    if (!response.ok) throw new Error((await response.text()) || `HTTP ${response.status}`);
+    await studioCopyText(await response.text(), 'Barcha promptlar nusxalandi.');
+  } catch (e) { studioNotice('Nusxalashda xato: ' + e.message); }
+}
+
+async function studioCopyText(text, success) {
+  try {
+    await navigator.clipboard.writeText(text);
+    studioNotice(success, 'ok');
+  } catch (e) {
+    window.prompt('Matnni nusxalash uchun Ctrl+C bosing:', text);
+  }
+}
+
+async function studioUploadMedia(event, index) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    await api(`/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/scenes/${index}/upload`, {method:'POST', body:form});
+    await studioLoadProject();
+    studioNotice(`Scene ${index} media fayli yuklandi.`, 'ok');
+  } catch (e) { studioNotice('Media yuklanmadi: ' + e.message); }
+  finally { event.target.value = ''; }
+}
+
+async function studioGenerateImages() {
+  if (!STUDIO_PROJECT_ID) return;
+  try {
+    await api(`/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/generate-images`, {method:'POST'});
+    studioNotice('AI rasm generatsiyasi boshlandi. Promptlar rasm provayderlariga yuboriladi.', 'ok');
+    clearInterval(STUDIO_MEDIA_TIMER);
+    STUDIO_MEDIA_TIMER = setInterval(studioPollProject, 2200);
+    studioPollProject();
+  } catch (e) { studioNotice('Rasm generatsiyasini boshlab bo‘lmadi: ' + e.message); }
+}
+
+async function studioSaveEditSettings() {
+  try {
+    STUDIO_DATA = await api(`/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/settings`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        transition:$('studioTransition').value,
+        music:$('studioMusic').checked,
+        musicVolume:+$('studioMusicVolume').value
+      })
+    });
+    studioRenderProject();
+    studioNotice('Montaj parametrlari saqlandi.', 'ok');
+  } catch (e) { studioNotice('Montaj sozlamalari saqlanmadi: ' + e.message); }
+}
+
+function studioRenderTimeline() {
+  if (!STUDIO_DATA) return;
+  $('studioTimeline').innerHTML = STUDIO_DATA.scenes.map(scene => `
+    <article class="grid md:grid-cols-[110px_1fr_auto] gap-3 rounded-xl border border-slate-700/60 bg-black/20 p-3">
+      <div class="text-xs"><b class="text-slate-200">SCENE ${String(scene.index).padStart(3,'0')}</b><p class="mt-1 text-amber-200">${scene.startSec}–${scene.endSec}s</p><p class="text-slate-500">${scene.durationSec}s</p></div>
+      <div class="min-w-0"><p class="text-xs text-slate-300">${esc(scene.voiceover)}</p><p class="mt-1 text-[10px] text-slate-500">Overlay: ${esc(scene.overlayText || '—')}</p><p class="mt-1 text-[10px] text-slate-500">SFX: ${scene.soundEffects.map(s => `${esc(s.name)} ${s.startSec}-${s.endSec}s ${s.volumePercent}%`).join(' · ')}</p></div>
+      <div class="text-right text-[10px] text-slate-400">${esc(scene.transition)}<p>${esc(scene.cameraMovement)}</p><p>${esc(scene.mediaStatus)}</p></div>
+    </article>`).join('');
+}
+
+function studioRenderExportSummary() {
+  if (!STUDIO_DATA) return;
+  const scenes = STUDIO_DATA.scenes || [];
+  $('studioExportSummary').innerHTML = `
+    <div class="rounded-xl border border-slate-700 bg-black/20 p-3"><span class="text-xs text-slate-400">Sahnalar</span><b class="block text-2xl">${scenes.length}</b></div>
+    <div class="rounded-xl border border-slate-700 bg-black/20 p-3"><span class="text-xs text-slate-400">Davomiylik</span><b class="block text-2xl">${Math.floor((STUDIO_DATA.projectMeta.durationSec || 0)/60)}:${String((STUDIO_DATA.projectMeta.durationSec || 0)%60).padStart(2,'0')}</b></div>
+    <div class="rounded-xl border border-slate-700 bg-black/20 p-3"><span class="text-xs text-slate-400">Media tayyor</span><b class="block text-2xl">${scenes.filter(s => ['generated','uploaded'].includes(s.mediaStatus)).length}/${scenes.length}</b></div>`;
+  document.querySelectorAll('[data-studio-export]').forEach(link => {
+    const kind = link.dataset.studioExport;
+    link.href = `/api/studio/projects/${encodeURIComponent(STUDIO_PROJECT_ID)}/export/${kind}`;
+    link.download = '';
+  });
+}
+
 (async function init() {
   selectWorkflow('home');
   OPTS = await api('/api/options');
@@ -863,6 +1325,13 @@ async function poll() {
   $('f_email').value = s.flow.google_email || '';
   if (s.flow.has_password) $('f_gpass').placeholder = 'Parol saqlangan (o\'zgartirish uchun yangisini yozing)';
   $('update_url').value = s.update_url || '';
+  $('studioTrack').addEventListener('change', studioTrackChanged);
+  $('studioMusicVolume').addEventListener('input', () => { $('studioMusicVolumeLabel').textContent = $('studioMusicVolume').value; });
+  document.querySelectorAll('[data-studio-export]').forEach(link => link.addEventListener('click', event => {
+    if (!STUDIO_PROJECT_ID) { event.preventDefault(); studioNotice('Avval eksport qilinadigan loyihani tanlang.'); }
+  }));
+  studioTrackChanged();
+  await studioRefreshProjects();
   if (window.pywebview && window.pywebview.api) setTimeout(() => checkUpdate(false), 1800);
   loadHistory();
 })();

@@ -2,6 +2,8 @@
 
 Mavzu yozasiz, dastur ssenariy yozadi, ovozlashtiradi, rasmlarni yaratadi, montaj qiladi va tayyor `.mp4` beradi. Ikki yo'nalish bor:
 
+**1.4.0 yangilanishi:** Detective Quiz Studio endi Detective Quiz, Funny Quiz va Story/Stickman/Horror uchun 5 bosqichli generatsiya, davom ettiriladigan bloklar, media boshqaruvi va montaj/eksport manifestlarini qo'llab-quvvatlaydi.
+
 - **📖 Hikoya / tushuntirish**: oddiy uzun videolar.
 - **🕵️ Detektiv viktorina**: keys, 4 gumondor, 3 dalil, taymer, aybdor va isbot.
 
@@ -68,6 +70,21 @@ Manzilni ilovaning o'ng panelidagi **Ilova yangilanishi** bo'limiga kiriting. Xa
 ### Detektiv viktorina
 Sozlamalar: keyslar soni (1–8), o'ylash vaqti (3–30 s), qiyinlik. Har bir keys yozilgach, alohida so'rov uni javobsiz yechib ko'radi; boshqa aybdor chiqsa, keys qayta yoziladi. Taymer tik-tak tovushi bilan hisoblaydi.
 
+### DETECTIVE QUIZ STUDIO
+Yon menyudagi **Quiz Studio** yangi 5 bosqichli ishlab chiqarish oqimini ochadi:
+
+1. **Sozlamalar** — mavzu, Detective/Funny/Story yo'nalishi, savollar yoki davomiylik, qiyinlik, til, vizual uslub va aspect ratio.
+2. **Promptlar** — bloklab generatsiya, ovoz matni, sahna rasm promptlari va tahrirlash. Detective/Funny savollari to'rtta variant bilan yaratiladi va mustaqil mantiq/fakt tekshiruvdan o'tadi.
+3. **Media** — mavjud image API zanjiri bilan sahna fonlarini yaratish yoki PNG/JPG/WebP/MP4/WebM/MOV fayllarini yuklash. Har bir asset `pending/generated/uploaded/failed` holatida saqlanadi.
+4. **Montaj** — sahna vaqt jadvali, kamera harakati, o'tishlar, TTS yo'riqnomalari va vaqt/ovoz balandligi ko'rsatilgan sound effect'lar.
+5. **Eksport** — to'liq JSON/TXT paket, narration, image prompts, voiceover/TTS matni va FFmpeg/render worker uchun timeline manifest.
+
+Gemini kalitini **Sozlamalar → API kalitlar** orqali qo'shing va **Tekshirish** tugmasini bosing. Kalit backend sozlamalarida saqlanadi; frontend faqat mavjudligi va maskalangan qiymatni ko'radi. API kalit bo'lmasa, generatsiya boshlanmaydi. Kalitlar bir nechta bo'lsa, mavjud KeyManager limit/vaqtinchalik xatolarda model va provayderlarni navbatma-navbat sinaydi. Studio Gemini so'rovlarini kichik bloklarga ajratadi, har blokdan keyin loyiha holatini lokal saqlaydi va yarim qolgan generatsiyani **Davom ettirish** bilan tiklaydi.
+
+Google Gemini bepul tarif limitlari model va akkauntga qarab farq qiladi. Studio lokal, per-key himoya sifatida standart `5 RPM / 20,000 taxminiy TPM / 20 RPD` hisoblagichini `%LOCALAPPDATA%\YouTubeAutoVideo\data\studio_rate_limits.json` da saqlaydi. Zarur bo'lsa server ishga tushishidan oldin `YAV_GEMINI_RPM`, `YAV_GEMINI_TPM`, `YAV_GEMINI_RPD` environment variable'larini o'rnating. Bu mahalliy himoya Google'ning haqiqiy quota'sini kafolatlamaydi; provider qaytargan `429/503` va `Retry-After` javobi ustun. 120 kadrgacha bo'lgan hikoya API'ga 10 kadrli bloklarda yuboriladi; rasm promptlari esa eksportda `001–040`, `041–080`, `081–120` bloklariga guruhlanadi. Loyiha va tayyor bloklar `%LOCALAPPDATA%\YouTubeAutoVideo\projects\_studio\` da qoladi.
+
+AI rasm yaratish tugmasi bosilganda scene promptlari mavjud rasm xizmatlariga yuboriladi; Internet va provayder mavjudligiga bog'liq. Barcha rasm generatsiyasi tugagach, media holati va xatolar sahna bo'yicha ko'rinadi. Eksport timeline/manifest va TTS ko'rsatmalarini beradi, ammo alohida Quiz Studio oqimi o'zi yakuniy MP4 render qilmaydi.
+
 ### Gemini ovozi
 Ovozlar ro'yxatida "Gemini ..." ni tanlang. Bepul tarifda kunlik so'rovlar kam, shuning uchun gaplar 10 tadan guruhlab yuboriladi. Limit tugasa, tayyor qismlar saqlanadi va ertasi kuni "Davom ettirish" davom ettiradi.
 
@@ -82,6 +99,7 @@ core/
   pipeline.py         butun jarayon: ssenariy → ovoz → rasm → montaj
   script.py           hikoya ssenariysi (LLM)
   detective.py        detektiv keyslar, tekshiruv, segmentlar
+  studio.py           uch yo'nalishli quiz/story generatsiyasi, quota guard, media va eksport
   noir.py             detektiv kartalar (Pillow)
   tts.py              Edge-TTS, Gemini ovozi, taymer tovushlari
   video.py            montaj: o'tishlar, subtitr, musiqa, ovoz me'yori
@@ -89,6 +107,7 @@ core/
   images.py, stickman.py, keys.py, settings.py
 build_exe.bat, YouTubeAutoVideo.spec, installer.iss, make_icon.py   .exe va o'rnatuvchi yig'ish
 run_desktop.bat, run.bat                                            yig'masdan ishga tushirish
+tests/test_studio.py                                                 studio oqimi va resume sinovlari
 ```
 
 ## Muammolar

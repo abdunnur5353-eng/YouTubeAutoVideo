@@ -18,6 +18,7 @@ for pkg in ("playwright", "imageio_ffmpeg", "edge_tts", "certifi", "webview", "c
 
 hiddenimports += collect_submodules("uvicorn") + collect_submodules("core") + [
     "edge_tts", "PIL.ImageFont", "PIL.ImageFilter", "PIL.ImageChops",
+    "multipart", "multipart.multipart",
 ]
 
 a = Analysis(
