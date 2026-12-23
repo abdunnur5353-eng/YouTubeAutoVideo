@@ -1,6 +1,6 @@
 ; Inno Setup 6 skripti: PyInstaller papkasini oddiy Setup.exe ga o'raydi.
 #define AppName "YouTube Auto Video"
-#define AppVersion "1.4.1"
+#define AppVersion "1.4.2"
 #ifndef AppSourceDir
 #define AppSourceDir "dist\YouTubeAutoVideo"
 #endif
