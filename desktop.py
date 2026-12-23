@@ -95,6 +95,21 @@ def wait_ready(port, timeout=40):
 class Api:
     """Oyna ichidagi sahifa chaqira oladigan funksiyalar (window.pywebview.api.*)."""
 
+    def pick_directory(self):
+        import webview
+
+        res = webview.windows[0].create_file_dialog(
+            webview.FOLDER_DIALOG)
+        return res[0] if res else ""
+
+    def pick_audio(self):
+        import webview
+
+        res = webview.windows[0].create_file_dialog(
+            webview.OPEN_DIALOG,
+            file_types=("Audio (*.mp3;*.wav;*.m4a;*.ogg;*.flac)", "All files (*.*)"))
+        return res[0] if res else ""
+
     def install_update(self, setup_path):
         path = str(setup_path or "")
         if not path or not os.path.isfile(path):
@@ -106,6 +121,7 @@ class Api:
                 "/NORESTART",
                 "/CLOSEAPPLICATIONS",
                 "/RESTARTAPPLICATIONS",
+                "/SUPPRESSMSGBOXES",
             ])
             threading.Timer(1.0, lambda: os._exit(0)).start()
             return {"ok": True, "message": "O'rnatish boshlandi"}

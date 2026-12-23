@@ -37,6 +37,8 @@ def clean_key(raw: str) -> str:
 def clean_model(provider: str, model: str) -> str:
     """Bo'sh, noto'g'ri yoki o'chirilgan model nomini standart modelga almashtiradi."""
     model = (model or "").strip().removeprefix("models/")
+    if provider == "gemini" and re.match(r"^gemini-3(?:\.|$)", model):
+        model = ""
     ok = bool(re.fullmatch(r"[\w.:/@-]+", model)) and model not in RETIRED_MODELS
     if provider == "gemini":
         ok = ok and model.startswith(("gemini-", "gemma-"))

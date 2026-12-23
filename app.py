@@ -6,6 +6,7 @@ import hashlib
 import tempfile
 import os
 from pathlib import Path
+from pathlib import Path
 import httpx
 from typing import Literal
 
@@ -77,9 +78,30 @@ class UpdateSettings(BaseModel):
     url: str = ""
 
 
+class ImportRequest(BaseModel):
+    image_dir: str = Field(min_length=1)
+    audio_file: str = ""
+    narration: str = ""
+    voice: str = ""
+    language: Literal["English", "Spanish", "Uzbek"] = "Uzbek"
+    rate: str = "+0%"
+    caption_mode: Literal["word", "phrase", "off"] = "phrase"
+    transition: Literal["mix", "fade", "slide", "cut"] = "mix"
+    music: Literal["off", "auto", "file"] = "off"
+    music_volume: int = Field(default=18, ge=0, le=100)
+    music_file: str = ""
+
+
 @app.get("/")
 async def index():
-    return FileResponse(RES_DIR / "static" / "index.html")
+    return FileResponse(
+        RES_DIR / "static" / "index.html",
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
 @app.get("/api/options")
@@ -269,6 +291,25 @@ async def create_job(req: JobRequest):
     params = req.model_dump()
     params["voice"] = voice
     job = pipeline.start_job(params)
+    return {"id": job.id}
+
+
+@app.post("/api/import-job")
+async def create_import_job(req: ImportRequest):
+    image_dir = Path(req.image_dir).expanduser()
+    audio_file = Path(req.audio_file).expanduser() if req.audio_file else None
+    if not image_dir.exists() or not image_dir.is_dir():
+        raise HTTPException(400, "Rasm papkasi topilmadi")
+    if audio_file is not None and not audio_file.is_file():
+        raise HTTPException(400, "Ovoz fayli topilmadi")
+    if not req.narration.strip() and audio_file is None:
+        raise HTTPException(400, "Tashqi ovoz tanlang yoki ovoz matnini kiriting")
+    if not re.fullmatch(r"[+-]\d{1,2}%", req.rate):
+        raise HTTPException(400, "Tezlik formati noto'g'ri")
+    params = req.model_dump()
+    params["topic"] = req.narration.strip()[:300] or "Import video"
+    params["image_mode"] = "import"
+    job = pipeline.start_import_job(params)
     return {"id": job.id}
 
 

@@ -231,7 +231,6 @@ class KeyManager:
                 if e.kind == "bad_key":
                     return {"ok": False, "status": "error", "model": model, "message": str(e)}
                 if e.kind == "transient":
-                    errors.append(f"{model}: {e}")
                     continue
                 if e.kind == "bad_model":
                     self._discover(key)
@@ -258,6 +257,7 @@ class KeyManager:
                     if "generateContent" in m.get("supportedGenerationMethods", [])
                 ]
                 names = [n for n in names if "flash" in n and not re.search(r"tts|image|live|audio|embed|omni", n)]
+                names = [n for n in names if not re.search(r"gemini-[3-9]\.|-exp\b|preview", n)]
                 names.sort(reverse=True)
             elif provider == "groq":
                 r = self.client.get(f"{OPENAI_BASE['groq']}/models", headers={"Authorization": f"Bearer {key['key']}"})

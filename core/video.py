@@ -12,6 +12,8 @@ import random
 import shutil
 import subprocess
 import wave
+import array
+import math
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -386,7 +388,19 @@ def build_video(job_dir: Path, segments, caption_mode, progress, log, cancel, op
     fade_out_v = max(total - 0.8, 0.0)
     vgraph = f"[0:v]{sub}fade=t=in:st=0:d=0.5,fade=t=out:st={fade_out_v:.2f}:d=0.8[v]"
     tail = ""
-    if caps["loudnorm"]:
+    loudnorm_ok = caps["loudnorm"]
+    try:
+        with wave.open(str(job_dir / "audio_full.wav"), "rb") as wav:
+            samples = array.array("h")
+            samples.frombytes(wav.readframes(wav.getnframes()))
+            if samples:
+                if samples.itemsize == 1:
+                    samples.byteswap()
+                rms = math.sqrt(sum((v * v) for v in samples) / len(samples))
+                loudnorm_ok = loudnorm_ok and rms > 25
+    except Exception:  # noqa: BLE001
+        loudnorm_ok = False
+    if loudnorm_ok:
         tail = "loudnorm=I=-16:TP=-1.5:LRA=11,"
     tail += f"afade=t=in:st=0:d=0.4,afade=t=out:st={max(total - 1.0, 0):.2f}:d=1.0"
     if music_in is not None:

@@ -1,9 +1,15 @@
 """Butun pipeline: ssenariy -> ovoz -> rasm -> montaj. Fon oqimida ishlaydi."""
 import json
+import re
+import shutil
+import subprocess
 import threading
 import time
 import traceback
 import uuid
+import wave
+import array
+import math
 from pathlib import Path
 
 from config import FLOW_TARGETS, PROJECTS_DIR
@@ -91,6 +97,13 @@ def start_job(params: dict, job_id: str | None = None) -> Job:
     return job
 
 
+def start_import_job(params: dict, job_id: str | None = None) -> Job:
+    job = Job(params, job_id)
+    JOBS[job.id] = job
+    threading.Thread(target=_run_import, args=(job,), daemon=True, name=f"import-{job.id}").start()
+    return job
+
+
 def _save_script(job, outline, segments):
     data = {
         "topic": job.params["topic"],
@@ -102,6 +115,193 @@ def _save_script(job, outline, segments):
         ],
     }
     (job.dir / "script.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _natural_sorted_images(folder: Path):
+    exts = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    files = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in exts]
+    return sorted(files, key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)])
+
+
+def _split_text(text: str, count: int):
+    text = re.sub(r"\s+", " ", (text or "").strip())
+    if not text:
+        return [""] * count
+    sentences = [x.strip() for x in re.split(r"(?<=[.!?])\s+|[\n]+", text) if x.strip()]
+    if len(sentences) >= count:
+        result = []
+        per = len(sentences) / count
+        for i in range(count):
+            a = round(i * per)
+            b = round((i + 1) * per)
+            result.append(" ".join(sentences[a:b]) or sentences[min(a, len(sentences) - 1)])
+        return result
+    words = text.split()
+    result = []
+    per = len(words) / count
+    for i in range(count):
+        a = round(i * per)
+        b = round((i + 1) * per)
+        result.append(" ".join(words[a:b]) or text)
+    return result
+
+
+def _even_words(text: str, total: float):
+    words = text.split()
+    if not words or total <= 0:
+        return []
+    weights = [max(1, len(w)) for w in words]
+    total_weight = sum(weights)
+    out, start = [], 0.0
+    for word, weight in zip(words, weights):
+        duration = total * weight / total_weight
+        out.append((word, round(start, 3), round(duration, 3)))
+        start += duration
+    return out
+
+
+def _convert_external_audio(source: Path, output: Path, ff):
+    subprocess.run(
+        [ff, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source), "-ac", "1", "-ar", "44100", str(output)],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _split_wav(source: Path, audio_dir: Path, count: int):
+    with wave.open(str(source), "rb") as src:
+        params = src.getparams()
+        frames = src.readframes(src.getnframes())
+    channels = params.nchannels
+    sample_width = params.sampwidth
+    frame_rate = params.framerate
+    total_frames = len(frames) // (channels * sample_width)
+    paths = []
+    for i in range(count):
+        a = round(i * total_frames / count)
+        b = round((i + 1) * total_frames / count)
+        frame_start = a * channels * sample_width
+        frame_end = b * channels * sample_width
+        path = audio_dir / f"{i + 1:04d}.wav"
+        with wave.open(str(path), "wb") as dst:
+            dst.setnchannels(channels)
+            dst.setsampwidth(sample_width)
+            dst.setframerate(frame_rate)
+            dst.writeframes(frames[frame_start:frame_end])
+        paths.append(path)
+    return paths
+
+
+def _run_import(job: Job):
+    km = None
+    try:
+        p = job.params
+        job.status = "running"
+        job.dir.mkdir(parents=True, exist_ok=True)
+        state = {"params": p}
+        (job.dir / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+        images = _natural_sorted_images(Path(p["image_dir"]))
+        if not images:
+            raise RuntimeError("Papka ichida JPG, PNG, WEBP yoki BMP rasmi topilmadi")
+        if len(images) > 100:
+            raise RuntimeError("Bitta montaj uchun eng ko'p 100 ta rasm tanlash mumkin")
+
+        job.log(f"Import rejimi: {len(images)} ta rasm")
+        job.set_stage("images")
+        image_dir = job.dir / "images"
+        image_dir.mkdir(exist_ok=True)
+        imported_images = []
+        for i, source in enumerate(images, 1):
+            if job.cancel.is_set():
+                raise Cancelled()
+            dest = image_dir / f"{i:04d}{source.suffix.lower()}"
+            shutil.copy2(source, dest)
+            imported_images.append(dest)
+            job.set_stage("images", i / len(imported_images))
+
+        audio_dir = job.dir / "audio"
+        audio_dir.mkdir(exist_ok=True)
+        segments = [{"text": text} for text in _split_text(p.get("narration", ""), len(imported_images))]
+
+        if p.get("audio_file"):
+            job.set_stage("tts")
+            job.log("Tashqi ovoz fayli montajga ulanmoqda")
+            ff = video.find_ffmpeg()
+            source_audio = Path(p["audio_file"])
+            full_wav = job.dir / "external_full.wav"
+            _convert_external_audio(source_audio, full_wav, ff)
+            wav_paths = _split_wav(full_wav, audio_dir, len(imported_images))
+            for i, (segment, wav_path) in enumerate(zip(segments, wav_paths)):
+                duration = tts.wav_duration(wav_path)
+                segment["audio"] = str(wav_path)
+                segment["duration"] = round(duration, 3)
+                segment["words"] = _even_words(segment["text"], max(0.2, duration - tts.PAD))
+                segment["image"] = str(imported_images[i])
+        else:
+            job.set_stage("tts")
+            from core.settings import store
+            voices = []
+            if p.get("language") == "English":
+                voices = ["en-US-GuyNeural"]
+            elif p.get("language") == "Spanish":
+                voices = ["es-ES-AlvaroNeural"]
+            else:
+                voices = ["uz-UZ-SardorNeural"]
+            voice = p.get("voice") or voices[0]
+            if str(voice).startswith("gemini:") and not any(k["provider"] == "gemini" for k in store.get_keys()):
+                raise RuntimeError("Gemini ovozi uchun Gemini API kalit qo'shing")
+            tts.synthesize(
+                segments, voice, p.get("rate", "+0%"), audio_dir,
+                job.stage_cb("tts"), job.cancel, job.log,
+            )
+            for i, segment in enumerate(segments):
+                segment["image"] = str(imported_images[i])
+
+        job.meta = {
+            "title": p.get("topic", "Import video"),
+            "description": "Tartibli rasmlar va ovozdan tayyorlangan video",
+            "tags": ["import", "custom montage"],
+        }
+        (job.dir / "script.json").write_text(json.dumps({
+            "topic": p.get("topic"),
+            "title": job.meta["title"],
+            "segments": [{k: v for k, v in s.items() if k in ("text", "duration", "words")} for s in segments],
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        job.set_stage("video")
+        final, total = video.build_video(
+            job.dir, segments, p.get("caption_mode", "phrase"),
+            job.stage_cb("video"), job.log, job.cancel, opts=p,
+        )
+        job.result = {
+            "video_url": f"/projects/{job.id}/final.mp4",
+            "download_url": f"/api/jobs/{job.id}/download",
+            "duration": round(total, 1),
+            "segments": len(segments),
+        }
+        job.meta["duration"] = round(total, 1)
+        (job.dir / "meta.json").write_text(
+            json.dumps({"id": job.id, "topic": p.get("topic"), **job.meta, "created": time.time()}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        job.progress = 100.0
+        job.stage = "Tayyor"
+        job.status = "done"
+        job.log(f"✅ Import videosi tayyor: {total / 60:.1f} daqiqa")
+    except Cancelled:
+        job.status = "cancelled"
+        job.stage = "Bekor qilindi"
+        job.log("Jarayon foydalanuvchi tomonidan to'xtatildi")
+    except Exception as e:  # noqa: BLE001
+        job.status = "error"
+        job.stage = "Xatolik"
+        job.error = str(e)
+        job.log(f"❌ Xatolik: {e}")
+        job.logs.append(traceback.format_exc()[-1500:])
+    finally:
+        if km:
+            km.close()
 
 
 def _make_images(job, segments, mode, p):

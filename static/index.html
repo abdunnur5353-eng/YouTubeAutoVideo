@@ -7,6 +7,17 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root { --violet:#8b5cf6; --pink:#ec4899; --cyan:#22d3ee; --panel:rgba(17,24,39,.82); --panel-strong:#111827; --border:rgba(148,163,184,.16); --muted:#94a3b8; }
+  .sidebar { position:fixed; left:0; top:0; bottom:0; width:232px; z-index:30; padding:16px 14px; background:linear-gradient(180deg,rgba(10,15,31,.98),rgba(8,12,24,.96)); border-right:1px solid rgba(139,92,246,.16); box-shadow:18px 0 50px rgba(0,0,0,.18); }
+  .side-logo { height:58px; display:flex; align-items:center; gap:11px; padding:0 8px 14px; border-bottom:1px solid rgba(148,163,184,.10); margin-bottom:14px; }
+  .side-link { width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px; margin:4px 0; border-radius:12px; color:#98a3b8; border:1px solid transparent; text-align:left; }
+  .side-link:hover { color:#fff; background:rgba(148,163,184,.07); }
+  .side-link.active { color:#fff; background:linear-gradient(135deg,#7c3aed,#9333ea); box-shadow:0 10px 24px rgba(124,58,237,.20); }
+  .app-shell { margin-left:232px; min-height:100vh; }
+  .main-content { max-width:1260px; margin:0 auto; padding:18px 24px 48px; }
+  .hero-card { background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(236,72,153,.08) 55%,rgba(34,211,238,.07)); border:1px solid rgba(167,139,250,.22); }
+  .template-card { min-height:210px; overflow:hidden; border-radius:18px; position:relative; background-size:cover; background-position:center; border:1px solid rgba(167,139,250,.28); }
+  .template-card::before { content:""; position:absolute; inset:0; background:linear-gradient(to top,rgba(7,10,20,.94),rgba(7,10,20,.12)); }
+  .template-card>* { position:relative; z-index:2; }
   body {
     background:
       radial-gradient(circle at 12% 8%, rgba(139,92,246,.20), transparent 24rem),
@@ -40,7 +51,23 @@
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
-<div class="max-w-7xl mx-auto px-4 py-6">
+<aside class="sidebar">
+  <div class="side-logo">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 flex items-center justify-center text-lg shadow-lg shadow-violet-500/20">🎬</div>
+    <div><div class="font-bold text-sm">Auto Video</div><div class="text-[10px] text-slate-500">STUDIO</div></div>
+  </div>
+  <nav>
+    <button type="button" class="side-link active" onclick="showSection('home')"><span>⌂</span><span>Bosh sahifa</span></button>
+    <button type="button" class="side-link" onclick="showSection('create')"><span>＋</span><span>Video yaratish</span></button>
+    <button type="button" class="side-link" onclick="showSection('library')"><span>▣</span><span>Loyihalar</span></button>
+    <button type="button" class="side-link" onclick="showSection('settings')"><span>⚙</span><span>Sozlamalar</span></button>
+  </nav>
+  <div class="absolute left-4 right-4 bottom-5 rounded-xl border border-slate-700/50 bg-slate-900/60 p-3">
+    <div class="text-xs font-semibold">Premium Studio</div>
+    <div class="text-[10px] text-slate-500 mt-1">Lokal montaj • API • Flow</div>
+  </div>
+</aside>
+<div class="app-shell"><main class="main-content">
   <header class="card px-5 py-4 flex items-center gap-4 mb-6">
     <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg shadow-fuchsia-500/20">🎬</div>
     <div class="flex-1">
@@ -65,6 +92,59 @@
   <div class="grid lg:grid-cols-3 gap-5">
     <!-- CHAP USTUN -->
     <div class="lg:col-span-2 space-y-5">
+      <section id="homeSection" class="space-y-5">
+        <div class="hero-card card p-5">
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em] text-violet-300">Premium Workspace</p>
+              <h2 class="text-2xl font-bold mt-1">Yangi video yaratish uchun yo'nalishni tanlang</h2>
+              <p class="text-sm text-slate-400 mt-1">AI generatsiya yoki tayyor rasmlar, ovoz va prompt bilan bir nechta montaj uslubi.</p>
+            </div>
+            <button type="button" onclick="showSection('create')" class="hidden sm:block bg-violet-600 hover:bg-violet-500 rounded-xl px-5 py-2.5 text-sm font-semibold">＋ Yangi video</button>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <button type="button" onclick="showSection('create')" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(124,58,237,.15),rgba(236,72,153,.18)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%2313183a%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22none%22 stroke=%22%23c4b5fd%22 stroke-width=%222%22%3E%3Ccircle cx=%22300%22 cy=%22170%22 r=%2290%22/%3E%3Cpath d=%22M220 210h160M250 130h100M260 250h80%22/%3E%3C/g%3E%3C/svg%3E')">
+            <h3 class="text-xl font-bold">Quiz Videolar</h3><p class="text-xs text-slate-300 mt-1">Detektiv topishmoqlar va viktorinalar</p>
+          </button>
+          <button type="button" onclick="showSection('create')" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(14,165,233,.12),rgba(244,114,182,.12)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%230f172a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23be123c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M160 290L300 120l140 170%22 fill=%22none%22 stroke=%22%23fda4af%22 stroke-width=%2220%22/%3E%3C/svg%3E')">
+            <h3 class="text-xl font-bold">Stickman Videolar</h3><p class="text-xs text-slate-300 mt-1">Hikoya, tushuntirish va multfilm uslubida</p>
+          </button>
+          <button type="button" onclick="showSection('create'); setImportMode()" class="template-card p-5 flex flex-col justify-end text-left" style="background-image:linear-gradient(135deg,rgba(34,211,238,.12),rgba(168,85,247,.20)),url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22400%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22%3E%3Cstop stop-color=%22%230c4a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%237e22ce%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22%22 stroke=%22%22%3E%3Crect x=%22120%22 y=%22100%22 width=%22160%22 height=%22200%22 rx=%2220%22 fill=%22%2322d3ee%22 opacity=%22.22%22/%3E%3Crect x=%22320%22 y=%2260%22 width=%22160%22 height=%22240%22 rx=%2220%22 fill=%22%23ec4899%22 opacity=%22.22%22/%3E%3C/g%3E%3C/svg%3E')">
+            <h3 class="text-xl font-bold">Import Montaj</h3><p class="text-xs text-slate-300 mt-1">Tayyor rasmlar, ovoz va promptlarni montajlash</p>
+          </button>
+        </div>
+      </section>
+
+      <section id="importSection" class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div><h2 class="font-semibold">🧩 Tayyor montaj importi</h2><p class="text-xs text-slate-400 mt-1">001–012 tartibidagi rasmlar va ovoz fayli</p></div>
+          <span class="text-[10px] px-2 py-1 rounded-full border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">NEW</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="lbl">Rasm papkasi</label>
+            <div class="flex gap-2"><input id="importImages" class="inp" placeholder="C:\\Rasmlar"><button type="button" onclick="pickImportImages()" class="shrink-0 bg-slate-700 rounded-xl px-3 text-sm">Tanlash</button></div>
+          </div>
+          <div>
+            <label class="lbl">Ovoz fayli (ixtiyoriy)</label>
+            <div class="flex gap-2"><input id="importAudio" class="inp" placeholder="C:\\Ovoz.mp3"><button type="button" onclick="pickImportAudio()" class="shrink-0 bg-slate-700 rounded-xl px-3 text-sm">Tanlash</button></div>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <div><label class="lbl">Til</label><select id="importLanguage" class="inp"><option>Uzbek</option><option>English</option><option>Spanish</option></select></div>
+          <div><label class="lbl">Ovoz / Gemini</label><select id="importVoice" class="inp"></select></div>
+        </div>
+        <label class="lbl mt-3">Ovoz matni yoki rasm promptlari</label>
+        <textarea id="importNarration" rows="4" class="inp" placeholder="001 — sahna tavsifi&#10;002 — sahna tavsifi&#10;Yoki ovoz chiqariladigan matn"></textarea>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+          <div><label class="lbl">Subtitr</label><select id="importCaption" class="inp"><option value="phrase">Qisqa iboralar</option><option value="word">So'zma-so'z</option><option value="off">O'chiq</option></select></div>
+          <div><label class="lbl">O'tish</label><select id="importTransition" class="inp"><option value="mix">Aralash</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="cut">Kesish</option></select></div>
+          <div><label class="lbl">Fon musiqasi</label><select id="importMusic" class="inp"><option value="off">Yo'q</option><option value="auto">Avto ambient</option></select></div>
+        </div>
+        <button type="button" onclick="startImportJob()" class="w-full mt-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 rounded-xl py-3 font-semibold">▶ Montajni boshlash</button>
+      </section>
+
       <section class="card p-5">
         <h2 class="font-semibold mb-3">1. Video sozlamalari</h2>
         <label class="lbl">Video mavzusi</label>
@@ -306,6 +386,7 @@
     </div>
   </div>
 </div>
+</main></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -333,6 +414,58 @@ function refreshApp() {
   document.querySelectorAll('.appOnly').forEach(e => e.classList.toggle('hidden', !inApp));
 }
 window.addEventListener('pywebviewready', refreshApp);
+
+function showSection(section) {
+  document.querySelectorAll('.side-link').forEach(e => e.classList.remove('active'));
+  const links = document.querySelectorAll('.side-link');
+  if (section === 'create') {
+    if (links[1]) links[1].classList.add('active');
+    $('importSection').scrollIntoView({behavior:'smooth', block:'start'});
+  } else if (section === 'library') {
+    if (links[2]) links[2].classList.add('active');
+    document.getElementById('history').closest('section').scrollIntoView({behavior:'smooth', block:'start'});
+  } else if (section === 'settings') {
+    if (links[3]) links[3].classList.add('active');
+    document.querySelector('.lg\\:col-span-2')?.scrollIntoView({behavior:'smooth'});
+  } else {
+    if (links[0]) links[0].classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function setImportMode() {
+  setTimeout(() => $('importSection').scrollIntoView({behavior:'smooth', block:'start'}), 150);
+}
+
+async function pickImportImages() {
+  if (window.pywebview && window.pywebview.api) {
+    const p = await pywebview.api.pick_directory();
+    if (p) $('importImages').value = p;
+  } else {
+    const p = prompt('Rasm papkasining toliq yo‘li:');
+    if (p) $('importImages').value = p;
+  }
+}
+
+async function pickImportAudio() {
+  if (window.pywebview && window.pywebview.api) {
+    const p = await pywebview.api.pick_audio();
+    if (p) $('importAudio').value = p;
+  } else {
+    const p = prompt('Ovoz faylining toliq yo‘li:');
+    if (p) $('importAudio').value = p;
+  }
+}
+
+function fillImportVoices() {
+  const lang = $('importLanguage').value;
+  const base = lang === 'English'
+    ? [['en-US-GuyNeural','Guy (erkak, AQSh)'],['en-US-AriaNeural','Aria (ayol, AQSh)']]
+    : lang === 'Spanish'
+      ? [['es-ES-AlvaroNeural','Alvaro (erkak)'],['es-MX-DaliaNeural','Dalia (ayol)']]
+      : [['uz-UZ-SardorNeural','Sardor (erkak)'],['uz-UZ-MadinaNeural','Madina (ayol)'],['gemini:Kore','Gemini Kore'],['gemini:Puck','Gemini Puck']];
+  $('importVoice').innerHTML = base.map(v => `<option value="${esc(v[0])}">${esc(v[1])}</option>`).join('');
+}
 
 function onMusic() { $('musicFileBox').classList.toggle('hidden', $('music').value !== 'file'); }
 async function pickMusic() {
@@ -516,6 +649,23 @@ function showResult(res, meta) {
   $('resultCard').scrollIntoView({behavior:'smooth'});
 }
 
+async function startImportJob() {
+  const imageDir = $('importImages').value.trim();
+  const audioFile = $('importAudio').value.trim();
+  const narration = $('importNarration').value.trim();
+  if (!imageDir) { alert('Rasm papkasini tanlang'); return; }
+  if (!audioFile && !narration) { alert('Ovoz faylini tanlang yoki ovoz matnini kiriting'); return; }
+  try {
+    const d = await api('/api/import-job', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+      image_dir:imageDir, audio_file:audioFile, narration:narration,
+      voice:$('importVoice').value, language:$('importLanguage').value,
+      caption_mode:$('importCaption').value, transition:$('importTransition').value,
+      music:$('importMusic').value, music_volume:18
+    })});
+    watch(d.id);
+  } catch (e) { alert('Import xatosi: ' + e.message); }
+}
+
 async function startJob() {
   const detective = $('genre').value === 'detective';
   let topic = $('topic').value.trim();
@@ -581,7 +731,9 @@ async function poll() {
   $('appVersion').textContent = OPTS.app_version;
   if ($('updateVersion')) $('updateVersion').textContent = OPTS.app_version;
   fillVoices(); fillModel();
+  fillImportVoices();
   $('language').addEventListener('change', fillVoices);
+  $('importLanguage').addEventListener('change', fillImportVoices);
   $('genre').addEventListener('change', onGenre); onGenre();
   $('music').addEventListener('change', onMusic); onMusic();
   $('music_volume').addEventListener('input', () => { $('musicVolLbl').textContent = $('music_volume').value; });
