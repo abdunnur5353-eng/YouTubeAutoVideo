@@ -8,6 +8,8 @@ Mavzu yozasiz, dastur ssenariy yozadi, ovozlashtiradi, rasmlarni yaratadi, monta
 
 **1.4.2 yangilanishi:** Gemini 3.8 Flash standart model bo'ldi; 1.4.1 va undan oldingi standart 2.5 Flash sozlamalari yangilanishda avtomatik ko'chiriladi.
 
+**1.4.3 tuzatishi:** Ilova ichidagi yangilanish yuklanishida foiz ko'rsatiladi; uzoq vaqt javob kelmasa xato chiqaradi va qisman yuklangan faylni tozalaydi.
+
 - **📖 Hikoya / tushuntirish**: oddiy uzun videolar.
 - **🕵️ Detektiv viktorina**: keys, 4 gumondor, 3 dalil, taymer, aybdor va isbot.
 
@@ -57,6 +59,7 @@ AI ssenariy/prompt yaratish yoki to'liq AI rejimi uchun avval **Sozlamalar** dan
 
 ### Ilova ichida yangilanish
 Dastur ochilganda, sozlangan manifest manzilidan yangi versiyani tekshiradi. Yangilanish topilsa, tepada bildirishnoma paydo bo'ladi va **Yuklab o'rnatish** tugmasi o'rnatish faylini yuklab, tekshirgach yangilashni boshlaydi.
+Yuklash vaqtida foiz/MB ko'rsatiladi; server 45 soniya javob bermasa yoki yuklash 20 daqiqadan oshsa, aniq xato chiqadi va qisman fayl tozalanadi.
 
 Manifest uchun HTTPS JSON fayl:
 

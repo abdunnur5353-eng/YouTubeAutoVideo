@@ -3,8 +3,10 @@ import re
 import threading
 import webbrowser
 import hashlib
+import logging
 import tempfile
 import os
+import time
 from pathlib import Path
 import httpx
 from typing import Literal
@@ -25,6 +27,16 @@ from core import studio
 
 app = FastAPI(title="YouTube Auto Video")
 app.mount("/projects", StaticFiles(directory=str(PROJECTS_DIR)), name="projects")
+
+_UPDATE_MAX_SIZE = 500 * 1024 * 1024
+_UPDATE_MAX_DURATION = 20 * 60
+_UPDATE_DOWNLOAD_LOCK = threading.Lock()
+_UPDATE_DOWNLOAD_PROGRESS = {
+    "status": "idle",
+    "downloaded_bytes": 0,
+    "total_bytes": 0,
+    "error": "",
+}
 
 
 class JobRequest(BaseModel):
@@ -286,29 +298,85 @@ async def download_update(req: dict):
         raise HTTPException(400, "Yangilanish manzili HTTPS bo'lishi kerak")
     if expected_hash and not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
         raise HTTPException(400, "Sha256 tekshiruvi noto'g'ri")
+    with _UPDATE_DOWNLOAD_LOCK:
+        if _UPDATE_DOWNLOAD_PROGRESS["status"] in ("downloading", "verifying"):
+            raise HTTPException(409, "Yangilanish allaqachon yuklanmoqda")
+        _UPDATE_DOWNLOAD_PROGRESS.update(
+            status="downloading", downloaded_bytes=0, total_bytes=0, error=""
+        )
+
+    destination = None
+    downloaded_bytes = 0
+    total_bytes = 0
+    completed = False
     try:
         fd, temp_name = tempfile.mkstemp(prefix="YouTubeAutoVideo-", suffix=".exe")
         os.close(fd)
         destination = Path(temp_name)
         actual_hash = hashlib.sha256()
-        async with httpx.AsyncClient(timeout=None, follow_redirects=True) as client:
+        started = time.monotonic()
+        timeout = httpx.Timeout(connect=20.0, read=45.0, write=20.0, pool=10.0)
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
             async with client.stream("GET", url) as response:
                 response.raise_for_status()
+                try:
+                    total_bytes = int(response.headers.get("content-length") or 0)
+                except ValueError:
+                    total_bytes = 0
+                if total_bytes > _UPDATE_MAX_SIZE:
+                    raise HTTPException(413, "Yangilanish fayli 500 MB dan katta")
+                with _UPDATE_DOWNLOAD_LOCK:
+                    _UPDATE_DOWNLOAD_PROGRESS.update(total_bytes=total_bytes)
                 with destination.open("wb") as output:
                     async for chunk in response.aiter_bytes(1024 * 1024):
-                        if destination.stat().st_size + len(chunk) > 500 * 1024 * 1024:
-                            raise RuntimeError("Yangilanish fayli 500 MB dan katta")
+                        downloaded_bytes += len(chunk)
+                        if downloaded_bytes > _UPDATE_MAX_SIZE:
+                            raise HTTPException(413, "Yangilanish fayli 500 MB dan katta")
+                        if time.monotonic() - started > _UPDATE_MAX_DURATION:
+                            raise HTTPException(504, "Yuklash 20 daqiqadan oshdi; internetni tekshirib qayta urinib ko'ring")
                         output.write(chunk)
                         actual_hash.update(chunk)
+                        with _UPDATE_DOWNLOAD_LOCK:
+                            _UPDATE_DOWNLOAD_PROGRESS.update(downloaded_bytes=downloaded_bytes)
+        with _UPDATE_DOWNLOAD_LOCK:
+            _UPDATE_DOWNLOAD_PROGRESS.update(status="verifying")
         actual = actual_hash.hexdigest()
         if expected_hash and actual != expected_hash:
-            destination.unlink(missing_ok=True)
             raise HTTPException(400, "Yuklangan faylning sha256 tekshiruvi muvaffaqiyatsiz")
-        return {"path": str(destination), "sha256": actual}
-    except HTTPException:
+        completed = True
+        with _UPDATE_DOWNLOAD_LOCK:
+            _UPDATE_DOWNLOAD_PROGRESS.update(status="complete")
+        return {"path": str(destination), "sha256": actual, "size_bytes": downloaded_bytes}
+    except httpx.TimeoutException as e:
+        message = "Yangilanish serveri javob bermayapti. Internetni tekshirib qayta urinib ko'ring."
+        with _UPDATE_DOWNLOAD_LOCK:
+            _UPDATE_DOWNLOAD_PROGRESS.update(status="error", error=message)
+        raise HTTPException(504, message) from e
+    except HTTPException as e:
+        with _UPDATE_DOWNLOAD_LOCK:
+            _UPDATE_DOWNLOAD_PROGRESS.update(status="error", error=str(e.detail))
         raise
     except Exception as e:
+        with _UPDATE_DOWNLOAD_LOCK:
+            _UPDATE_DOWNLOAD_PROGRESS.update(status="error", error=str(e))
         raise HTTPException(502, "Yangilanish yuklanmadi: " + str(e))
+    finally:
+        if destination is not None and not completed:
+            with _UPDATE_DOWNLOAD_LOCK:
+                if _UPDATE_DOWNLOAD_PROGRESS["status"] in ("downloading", "verifying"):
+                    _UPDATE_DOWNLOAD_PROGRESS.update(
+                        status="error", error="Yuklash bekor qilindi"
+                    )
+            try:
+                destination.unlink(missing_ok=True)
+            except OSError:
+                logging.getLogger(__name__).exception("Tugallanmagan yangilanish faylini o'chirib bo'lmadi")
+
+
+@app.get("/api/update/progress")
+async def update_download_progress():
+    with _UPDATE_DOWNLOAD_LOCK:
+        return dict(_UPDATE_DOWNLOAD_PROGRESS)
 
 
 @app.post("/api/jobs")

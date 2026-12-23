@@ -840,7 +840,28 @@ async function downloadAndInstallUpdate() {
   if (!UPDATE_INFO) return;
   const button = $('installUpdateBtn');
   button.disabled = true;
-  button.textContent = 'Yuklanmoqda...';
+  button.textContent = 'Serverga ulanmoqda...';
+  let polling = true;
+  const progressTask = (async () => {
+    while (polling) {
+      try {
+        const progress = await api('/api/update/progress');
+        const downloaded = Math.max(0, Number(progress.downloaded_bytes) || 0);
+        const total = Math.max(0, Number(progress.total_bytes) || 0);
+        if (progress.status === 'downloading') {
+          const downloadedMb = (downloaded / 1048576).toFixed(1);
+          button.textContent = total > 0
+            ? `Yuklanmoqda... ${Math.min(100, Math.floor(downloaded * 100 / total))}% (${downloadedMb} / ${(total / 1048576).toFixed(1)} MB)`
+            : `Yuklanmoqda... ${downloadedMb} MB`;
+        } else if (progress.status === 'verifying') {
+          button.textContent = 'Fayl tekshirilmoqda...';
+        }
+      } catch (e) {
+        console.warn('Yuklanish holatini olishda xato:', e);
+      }
+      if (polling) await new Promise(resolve => setTimeout(resolve, 750));
+    }
+  })();
   try {
     const downloaded = await api('/api/update/download', {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({url:UPDATE_INFO.url, sha256:UPDATE_INFO.sha256})});
@@ -853,6 +874,8 @@ async function downloadAndInstallUpdate() {
   } catch (e) {
     alert('Yangilanish yuklanmadi: ' + e.message);
   } finally {
+    polling = false;
+    await progressTask;
     button.disabled = false;
     button.textContent = 'Yuklab o‘rnatish';
   }

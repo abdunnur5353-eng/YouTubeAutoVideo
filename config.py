@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 FROZEN = bool(getattr(sys, "frozen", False))  # PyInstaller bilan yig'ilgan .exe
-APP_VERSION = "1.4.2"
+APP_VERSION = "1.4.3"
 UPDATE_MANIFEST_URL = os.environ.get(
     "YAV_UPDATE_MANIFEST_URL",
     "https://raw.githubusercontent.com/abdunnur5353-eng/YouTubeAutoVideo/main/update.json",
