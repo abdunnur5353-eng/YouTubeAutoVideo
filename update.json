@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.0/YouTubeAutoVideo-Setup.exe",
-  "sha256": "8D3A5360655833C459EBDB3206D951E96B514BF5DA0B5CEFD0C68C1A18E2B2E9",
-  "notes": "Detective Quiz Studio: Detective/Funny Quiz va Story/Stickman/Horror, Gemini blokli generatsiya, davom ettirish, media boshqaruvi va timeline/eksport."
+  "version": "1.4.1",
+  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.1/YouTubeAutoVideo-Setup.exe",
+  "sha256": "4D17B3B61225F9041C83CF1EBDFE238DB1618F97278B31BB034A8FA19ABD8D35",
+  "notes": "Gemini API kalitini tekshirishdagi HTTP 500 xatosi tuzatildi."
 }
