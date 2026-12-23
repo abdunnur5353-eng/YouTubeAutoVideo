@@ -1,0 +1,9 @@
+venv/
+build/
+dist/
+data/
+projects/
+Output/
+__pycache__/
+*.py[cod]
+*.broken.json

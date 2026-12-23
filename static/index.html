@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Auto Video</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: radial-gradient(circle at top right, #151d38 0, #0b0f1a 38%, #090d16 100%); }
+  .card { background: rgba(18,24,41,.94); border: 1px solid #1f2a44; border-radius: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.12); backdrop-filter: blur(12px); }
+  .inp { width: 100%; background: #0b0f1a; border: 1px solid #25314f; border-radius: 10px; padding: 9px 12px; color: #e5e9f5; outline: none; }
+  .inp:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.25); }
+  .lbl { display:block; font-size: 12px; color: #8b97b8; margin-bottom: 4px; }
+  .mode { border: 2px solid #25314f; border-radius: 14px; padding: 14px; cursor: pointer; transition: all .15s; text-align: left; }
+  .mode:hover { border-color: #4b5a86; }
+  .mode.active { border-color: #6366f1; background: rgba(99,102,241,.12); }
+  #logs div { white-space: pre-wrap; word-break: break-word; }
+  #logs { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background:#25314f; border-radius: 8px; }
+  #updateBanner { background: linear-gradient(90deg, rgba(99,102,241,.20), rgba(217,70,239,.10)); }
+</style>
+</head>
+<body class="text-slate-200 min-h-screen">
+<div class="max-w-7xl mx-auto px-4 py-6">
+  <header class="flex items-center gap-3 mb-6">
+    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 flex items-center justify-center text-xl">🎬</div>
+    <div class="flex-1">
+      <h1 class="text-xl font-bold">YouTube Auto Video</h1>
+      <p class="text-xs text-slate-400">Mavzu yozing — ssenariy, ovoz, rasm, montaj va subtitrlar avtomatik</p>
+    </div>
+    <button id="updateBtn" type="button" onclick="checkUpdate(true)" class="appOnly hidden bg-indigo-600/80 hover:bg-indigo-500 rounded-lg px-3 py-2 text-sm">🔄 Yangilanish</button>
+    <button type="button" onclick="pywebview.api.open_projects()" class="appOnly hidden bg-slate-700 hover:bg-slate-600 rounded-lg px-4 py-2 text-sm">📁 Videolar papkasi</button>
+  </header>
+  <div id="updateBanner" class="hidden card p-3 mb-5 flex items-center gap-3">
+    <div class="text-2xl">🆕</div>
+    <div class="flex-1 min-w-0">
+      <p id="updateTitle" class="font-semibold"></p>
+      <p id="updateNotes" class="text-xs text-slate-400 truncate"></p>
+    </div>
+    <button id="installUpdateBtn" type="button" onclick="downloadAndInstallUpdate()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 rounded-lg px-4 py-2 text-sm font-semibold">Yuklab o'rnatish</button>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-5">
+    <!-- CHAP USTUN -->
+    <div class="lg:col-span-2 space-y-5">
+      <section class="card p-5">
+        <h2 class="font-semibold mb-3">1. Video sozlamalari</h2>
+        <label class="lbl">Video mavzusi</label>
+        <textarea id="topic" rows="2" class="inp" placeholder="Masalan: Why do we dream? The science of sleep"></textarea>
+
+        <div class="grid sm:grid-cols-4 gap-3 mt-3">
+          <div>
+            <label class="lbl">Video turi</label>
+            <select id="genre" class="inp">
+              <option value="story">📖 Hikoya / tushuntirish</option>
+              <option value="detective">🕵️ Detektiv viktorina</option>
+            </select>
+          </div>
+          <div class="dq hidden">
+            <label class="lbl">Keyslar soni (1–8)</label>
+            <input id="dq_cases" type="number" min="1" max="8" value="3" class="inp">
+          </div>
+          <div class="dq hidden">
+            <label class="lbl">O'ylash vaqti (soniya)</label>
+            <input id="dq_think" type="number" min="3" max="30" value="8" class="inp">
+          </div>
+          <div class="dq hidden">
+            <label class="lbl">Qiyinlik</label>
+            <select id="dq_diff" class="inp">
+              <option value="easy">Oson</option>
+              <option value="medium" selected>O'rta</option>
+              <option value="hard">Qiyin</option>
+            </select>
+          </div>
+        </div>
+        <p id="dqInfo" class="dq hidden text-xs text-slate-400 mt-2">🕵️ Har bir keys: voqea joyi → 4 gumondor (o'z so'zi bilan) → 3 dalil → taymer → aybdor va isbot. Keys mantiqan yechilishi alohida so'rov bilan tekshiriladi. Taxminan 1.5 daqiqa/keys. Rejim 1 da noir kartalar lokal chiziladi, Rejim 2/3 da voqea joyi va dalil rasmlari AI bilan yaratiladi. Mavzu maydoni ixtiyoriy (masalan: «kema ustidagi sirli o'g'irlik»).</p>
+
+        <div class="grid sm:grid-cols-4 gap-3 mt-3">
+          <div>
+            <label class="lbl">Til</label>
+            <select id="language" class="inp"><option value="Uzbek">O'zbekcha (Uzbek)</option><option value="English">English</option><option value="Spanish">Español (Spanish)</option></select>
+          </div>
+          <div>
+            <label class="lbl">Ovoz</label>
+            <select id="voice" class="inp"></select>
+          </div>
+          <div id="minutesBox">
+            <label class="lbl">Davomiylik (daqiqa)</label>
+            <input id="minutes" type="number" min="1" max="30" value="5" class="inp">
+          </div>
+          <div>
+            <label class="lbl">Subtitr</label>
+            <select id="caption_mode" class="inp">
+              <option value="word">So'zma-so'z</option>
+              <option value="phrase">Qisqa iboralar</option>
+              <option value="off">O'chiq</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-3">
+          <div>
+            <label class="lbl">Ovoz tezligi: <span id="rateLbl">+0%</span></label>
+            <input id="rate" type="range" min="-20" max="20" value="0" class="w-full">
+          </div>
+        </div>
+
+        <h3 class="font-semibold mt-5 mb-2">🎞 Montaj</h3>
+        <div class="grid sm:grid-cols-4 gap-3">
+          <div>
+            <label class="lbl">O'tish uslubi</label>
+            <select id="transition" class="inp">
+              <option value="mix">Aralash (slide, fade, doira...)</option>
+              <option value="fade">Yumshoq (fade)</option>
+              <option value="slide">Dinamik (slide)</option>
+              <option value="cut">Kesish (o'tishsiz)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Fon musiqasi</label>
+            <select id="music" class="inp">
+              <option value="auto">Avto (ambient)</option>
+              <option value="file">Mening faylim</option>
+              <option value="off">Yo'q</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Musiqa balandligi: <span id="musicVolLbl">18</span>%</label>
+            <input id="music_volume" type="range" min="0" max="60" value="18" class="w-full">
+          </div>
+          <div id="musicFileBox" class="hidden">
+            <label class="lbl">Musiqa fayli</label>
+            <div class="flex gap-2">
+              <input id="music_file" class="inp" placeholder="C:\\Musiqa\\fon.mp3">
+              <button type="button" onclick="pickMusic()" class="bg-slate-700 hover:bg-slate-600 rounded-lg px-3 text-sm">Tanlash</button>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Musiqa ovoz paytida o'zi pasayadi, umumiy ovoz YouTube me'yoriga (-16 LUFS) keltiriladi, video boshida va oxirida yumshoq so'nadi.</p>
+
+        <h3 class="font-semibold mt-5 mb-2">Rasm generatsiya rejimi</h3>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <button type="button" id="mode_stickman" class="mode active" onclick="setMode('stickman')">
+            <div class="font-semibold">✏️ Rejim 1: Oddiy (Lokal Stickman)</div>
+            <p class="text-xs text-slate-400 mt-1">Pillow bilan o'zi chizadi. Internet kerak emas, juda tez.</p>
+          </button>
+          <button type="button" id="mode_api" class="mode" onclick="setMode('api')">
+            <div class="font-semibold">🖼 Rejim 2: AI rasmlar (bepul API)</div>
+            <p class="text-xs text-slate-400 mt-1">Cloudflare → Pollinations → AI Horde. Limit tugasa darhol keyingisiga o'tadi.</p>
+          </button>
+          <button type="button" id="mode_flow" class="mode" onclick="setMode('flow')">
+            <div class="font-semibold">✨ Rejim 3: Google Flow (brauzer)</div>
+            <p class="text-xs text-slate-400 mt-1">Playwright orqali Google Flow'dan rasm oladi. 20 ta prompt bitta xabarda beriladi, rasmlar 001–020 deb raqamlanadi.</p>
+          </button>
+        </div>
+        <div id="flowOpts" class="hidden mt-3 grid sm:grid-cols-2 gap-3">
+          <div class="flowOnly">
+            <label class="lbl">Google Labs vositasi</label>
+            <select id="flow_target" class="inp"></select>
+          </div>
+          <div>
+            <label class="lbl">Uslub qo'shimchasi (promptga)</label>
+            <input id="style_hint" class="inp" value="cinematic, highly detailed, 16:9 landscape">
+          </div>
+          <div class="flowOnly sm:col-span-2 rounded-xl border border-slate-700 p-3">
+            <p class="text-sm font-medium mb-2">Google akkaunt (Flow uchun)</p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="lbl">Gmail manzili</label><input id="f_email" class="inp" placeholder="nom@gmail.com" autocomplete="off"></div>
+              <div><label class="lbl">Parol</label><input id="f_gpass" type="password" class="inp" placeholder="Parol" autocomplete="new-password"></div>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">«Boshlash» ni bossangiz, dastur Flow'ga shu akkaunt bilan o'zi kiradi. Har bir Gmail uchun alohida Chrome profili ochiladi, shuning uchun akkauntni almashtirsangiz eskisiga o'tib ketmaydi. Parol faqat shu kompyuterdagi data/settings.json da saqlanadi (alohida akkaunt ishlating). Google tasdiqlash (2-bosqich yoki kod) so'rasa, ochilgan Chrome oynasida o'zingiz tasdiqlang, dastur 5 daqiqagacha kutadi.</p>
+          </div>
+          <p class="flowOnly sm:col-span-2 text-xs text-amber-300/90">Muhim: ochilgan Flow oynasida <b>Image</b> (rasm) rejimini tanlang, aks holda video yaratilib kredit sarflanishi mumkin. Promptlar Flow'ga 20 tadan BITTA xabarda beriladi (sozlamalarda o'zgartiriladi, ko'pi bilan 24), rasmlar 0001, 0002, ... tartibida saqlanadi. Limit tugasa qolganlari stickman bilan to'ldiriladi.</p>
+        </div>
+
+        <div class="flex gap-3 mt-5">
+          <button id="startBtn" onclick="startJob()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 transition rounded-xl py-3 font-semibold">▶ Boshlash</button>
+          <button id="cancelBtn" onclick="cancelJob()" class="hidden bg-rose-600/90 hover:bg-rose-500 rounded-xl px-5 font-semibold">■ To'xtatish</button>
+        </div>
+      </section>
+
+      <section id="progressCard" class="card p-5 hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-semibold">2. Jarayon</h2>
+          <span id="stageLbl" class="text-sm text-indigo-300"></span>
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+          <div id="bar" class="h-full bg-gradient-to-r from-indigo-500 to-fuchsia-500 transition-all duration-500" style="width:0%"></div>
+        </div>
+        <div class="text-right text-xs text-slate-400 mt-1"><span id="pct">0</span>%</div>
+        <div id="logs" class="mt-3 h-56 overflow-y-auto bg-black/40 rounded-xl p-3 space-y-0.5 text-slate-300"></div>
+      </section>
+
+      <section id="resultCard" class="card p-5 hidden">
+        <h2 class="font-semibold mb-3">3. Natija</h2>
+        <p id="resTitle" class="font-medium"></p>
+        <p id="resDesc" class="text-sm text-slate-400 mb-1"></p>
+        <p id="resTags" class="text-xs text-indigo-300 mb-3 select-all"></p>
+        <video id="player" controls class="w-full rounded-xl bg-black aspect-video"></video>
+        <a id="dlBtn" class="inline-block mt-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl px-5 py-2.5 font-semibold" href="#">⬇ Yuklab olish (.mp4)</a>
+        <button id="revealBtn" type="button" class="appOnly hidden mt-3 ml-2 bg-slate-700 hover:bg-slate-600 rounded-xl px-5 py-2.5 font-semibold">📁 Papkada ko'rsatish</button>
+      </section>
+    </div>
+
+    <!-- O'NG USTUN -->
+    <div class="space-y-5">
+      <section class="card p-5">
+        <h2 class="font-semibold mb-1">🔑 API kalitlar</h2>
+        <p class="text-xs text-slate-400 mb-3">Limit (429) tugasa dastur avtomatik keyingi kalitga o'tadi.</p>
+        <p class="text-xs text-slate-500 mb-2">Model maydonini bo'sh qoldiring: dastur o'zi tanlaydi.</p>
+        <div id="keyList" class="space-y-2 mb-3"></div>
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="k_provider" class="inp" onchange="fillModel()">
+              <option value="gemini">Google Gemini</option>
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+            <input id="k_label" class="inp" placeholder="Nom (ixtiyoriy)">
+          </div>
+          <input id="k_key" type="password" class="inp" placeholder="API kalit">
+          <input id="k_model" class="inp" placeholder="Model">
+          <button onclick="addKey()" class="w-full bg-slate-700 hover:bg-slate-600 rounded-lg py-2 text-sm font-medium">+ Kalit qo'shish</button>
+        </div>
+      </section>
+
+      <section class="card p-5">
+        <h2 class="font-semibold mb-1">🖼 Rasm API'lari</h2>
+        <p class="text-xs text-slate-400 mb-3">Pollinations va AI Horde kalitsiz ham sinaladi. Eng yaxshi natija uchun Cloudflare'ni kiriting (dash.cloudflare.com → Workers AI → REST API).</p>
+        <div class="space-y-2">
+          <input id="i_cf_account" class="inp" placeholder="Cloudflare Account ID">
+          <input id="i_cf_token" type="password" class="inp" placeholder="Cloudflare API token">
+          <input id="i_pollinations_key" type="password" class="inp" placeholder="Pollinations kaliti (ixtiyoriy)">
+          <input id="i_horde_key" type="password" class="inp" placeholder="AI Horde kaliti (ixtiyoriy)">
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveImages()" class="bg-slate-700 hover:bg-slate-600 rounded-lg py-2 text-sm font-medium">Saqlash va tekshirish</button>
+            <button onclick="clearImages()" class="bg-slate-800 hover:bg-slate-700 rounded-lg py-2 text-sm">Tozalash</button>
+          </div>
+          <div id="imageStatus" class="text-xs space-y-1 break-words"></div>
+        </div>
+      </section>
+
+      <section class="card p-5">
+        <details>
+          <summary class="font-semibold cursor-pointer">⚙ Google Labs / Chrome sozlamalari</summary>
+          <div class="space-y-2 mt-3">
+            <div><label class="lbl">Chrome profil papkasi (bo'sh = data/chrome_profile)</label><input id="f_profile" class="inp"></div>
+            <div><label class="lbl">CDP manzil (ixtiyoriy, masalan http://127.0.0.1:9222)</label><input id="f_cdp" class="inp"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="lbl">Kutish (s)</label><input id="f_timeout" type="number" class="inp"></div>
+              <div><label class="lbl">Qayta urinish</label><input id="f_retries" type="number" class="inp"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="lbl">Partiya hajmi (1–24, Flow chegarasi)</label><input id="f_batch" type="number" min="1" max="24" class="inp"></div>
+              <div><label class="lbl">Har prompt uchun rasm soni</label><input id="f_per" type="number" min="1" max="4" class="inp"></div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300">
+              <input id="f_newest" type="checkbox" class="w-4 h-4"> Flow'da eng yangi rasm tepada turadi
+            </label>
+            <div><label class="lbl">Prompt maydoni selektori (ixtiyoriy)</label><input id="f_psel" class="inp" placeholder="textarea"></div>
+            <div><label class="lbl">Generate tugmasi selektori (ixtiyoriy)</label><input id="f_ssel" class="inp"></div>
+            <button onclick="saveFlow()" class="w-full bg-slate-700 hover:bg-slate-600 rounded-lg py-2 text-sm font-medium">Saqlash</button>
+            <p id="flowSaved" class="text-xs text-emerald-400 hidden">Saqlandi ✓</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card p-5">
+        <details>
+          <summary class="font-semibold cursor-pointer">🆕 Ilova yangilanishi</summary>
+          <div class="mt-3 space-y-2">
+            <p class="text-xs text-slate-400">Joriy versiya: <span id="appVersion" class="text-indigo-300"></span></p>
+            <label class="lbl">Manifest / yangilanish manzili (HTTPS JSON)</label>
+            <input id="update_url" class="inp" placeholder="https://example.com/yav/update.json">
+            <button onclick="saveUpdateSettings()" class="w-full bg-slate-700 hover:bg-slate-600 rounded-lg py-2 text-sm font-medium">Saqlash va tekshirish</button>
+            <p id="updateStatus" class="text-xs text-slate-400"></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card p-5">
+        <h2 class="font-semibold mb-3">🗂 Oldingi videolar</h2>
+        <div id="history" class="space-y-2 text-sm"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let OPTS = null, mode = 'stickman', jobId = null, logSince = 0, timer = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let data = null; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((data && (data.detail || data.error)) || ('HTTP ' + r.status));
+  return data;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setMode(m) {
+  mode = m;
+  $('mode_stickman').classList.toggle('active', m === 'stickman');
+  $('mode_flow').classList.toggle('active', m === 'flow');
+  $('mode_api').classList.toggle('active', m === 'api');
+  $('flowOpts').classList.toggle('hidden', m === 'stickman');
+  document.querySelectorAll('.flowOnly').forEach(e => e.classList.toggle('hidden', m !== 'flow'));
+}
+
+function refreshApp() {
+  const inApp = !!(window.pywebview && window.pywebview.api);
+  document.querySelectorAll('.appOnly').forEach(e => e.classList.toggle('hidden', !inApp));
+}
+window.addEventListener('pywebviewready', refreshApp);
+
+function onMusic() { $('musicFileBox').classList.toggle('hidden', $('music').value !== 'file'); }
+async function pickMusic() {
+  try {
+    if (window.pywebview && window.pywebview.api) { const f = await pywebview.api.pick_music(); if (f) $('music_file').value = f; }
+    else { const f = prompt('Musiqa faylining to\'liq yo\'li:'); if (f) $('music_file').value = f; }
+  } catch (e) { alert('Fayl tanlanmadi: ' + e.message); }
+}
+
+function onGenre() {
+  const dq = $('genre').value === 'detective';
+  document.querySelectorAll('.dq').forEach(e => e.classList.toggle('hidden', !dq));
+  $('minutesBox').classList.toggle('hidden', dq);
+  $('topic').placeholder = dq ? 'Ixtiyoriy mavzu: masalan, kema ustidagi sirli o\'g\'irlik (bo\'sh qoldirsangiz, xilma-xil keyslar)' : 'Masalan: Why do we dream? The science of sleep';
+}
+
+function fillVoices() {
+  const lang = $('language').value;
+  $('voice').innerHTML = OPTS.voices[lang].map(v => `<option value="${v[0]}">${esc(v[1])}</option>`).join('');
+}
+function fillModel() { $('k_model').placeholder = 'Model (standart: ' + OPTS.default_models[$('k_provider').value] + ')'; }
+
+const KEY_STATUS = {};  // id -> {status, message}
+const COLORS = {ok:'text-emerald-400', limit:'text-amber-300', error:'text-rose-400', wait:'text-slate-400'};
+let KEYS = [];
+
+function renderKeys(keys) {
+  KEYS = keys;
+  $('keyList').innerHTML = keys.length ? keys.map(k => {
+    const st = KEY_STATUS[k.id];
+    return `<div class="bg-black/30 rounded-lg px-3 py-2 text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0"><div class="font-medium">${esc(k.label)}</div>
+        <div class="text-xs text-slate-400 break-all">${esc(k.provider)} · ${esc(k.model)} · ${esc(k.masked)}</div></div>
+        <div class="flex items-center shrink-0">
+          <button onclick="testKey('${k.id}')" class="text-indigo-300 hover:underline text-xs px-1">Tekshirish</button>
+          <button onclick="delKey('${k.id}')" class="text-rose-400 hover:text-rose-300 text-lg px-2">✕</button>
+        </div>
+      </div>
+      ${st ? `<div class="text-xs mt-1 break-words ${COLORS[st.status]}">${esc(st.message)}</div>` : ''}
+    </div>`;
+  }).join('') : '<p class="text-xs text-amber-300">Hali kalit yo\'q. Kamida bittasini qo\'shing.</p>';
+}
+
+async function testKey(id) {
+  KEY_STATUS[id] = {status:'wait', message:'Tekshirilmoqda...'}; renderKeys(KEYS);
+  try {
+    const d = await api('/api/keys/' + id + '/test', {method:'POST'});
+    KEY_STATUS[id] = {status:d.status, message:d.message}; renderKeys(d.keys);
+  } catch (e) { KEY_STATUS[id] = {status:'error', message:e.message}; renderKeys(KEYS); }
+}
+
+async function addKey() {
+  try {
+    const d = await api('/api/keys', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({provider:$('k_provider').value, key:$('k_key').value, label:$('k_label').value, model:$('k_model').value})});
+    renderKeys(d.keys); $('k_key').value=''; $('k_label').value=''; $('k_model').value='';
+    testKey(d.id);
+  } catch (e) { alert('Xato: ' + e.message); }
+}
+async function delKey(id) { const d = await api('/api/keys/' + id, {method:'DELETE'}); renderKeys(d.keys); }
+
+const IMAGE_IDS = ['cf_account', 'cf_token', 'pollinations_key', 'horde_key'];
+function showSaved(images) {
+  IMAGE_IDS.forEach(k => { const el = $('i_' + k); el.value = '';
+    el.dataset.hint = el.dataset.hint || el.placeholder;
+    el.placeholder = images[k] ? el.dataset.hint + ': saqlangan ' + images[k] : el.dataset.hint; });
+}
+async function saveImages() {
+  const body = Object.fromEntries(IMAGE_IDS.map(k => [k, $('i_' + k).value]));
+  showSaved((await api('/api/image-settings', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})).images);
+  $('imageStatus').innerHTML = '';
+  for (const [name, label] of [['cloudflare','Cloudflare'], ['pollinations','Pollinations'], ['horde','AI Horde']]) {
+    const row = document.createElement('div'); row.className = 'text-slate-400';
+    row.textContent = label + ': tekshirilmoqda...'; $('imageStatus').appendChild(row);
+    try {
+      const d = await api('/api/image-test/' + name, {method:'POST'});
+      row.className = d.ok ? 'text-emerald-400' : 'text-rose-400';
+      row.textContent = label + ': ' + d.message;
+    } catch (e) { row.className = 'text-rose-400'; row.textContent = label + ': ' + e.message; }
+  }
+}
+async function clearImages() { showSaved((await api('/api/image-settings', {method:'DELETE'})).images); $('imageStatus').innerHTML = ''; }
+
+async function saveFlow() {
+  await api('/api/flow-settings', {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    profile_dir:$('f_profile').value, cdp_url:$('f_cdp').value, timeout:+$('f_timeout').value||180,
+    retries:+$('f_retries').value||0, prompt_selector:$('f_psel').value, submit_selector:$('f_ssel').value,
+    google_email:$('f_email').value.trim(), google_password:$('f_gpass').value,
+    batch_size:+$('f_batch').value||20, per_prompt:+$('f_per').value||1, newest_first:$('f_newest').checked})});
+  if ($('f_gpass').value) { $('f_gpass').value = ''; $('f_gpass').placeholder = 'Parol saqlangan (o\'zgartirish uchun yangisini yozing)'; }
+  $('flowSaved').classList.remove('hidden'); setTimeout(()=>$('flowSaved').classList.add('hidden'), 2000);
+}
+
+let UPDATE_INFO = null;
+
+async function saveUpdateSettings() {
+  try {
+    const d = await api('/api/update-settings', {method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url:$('update_url').value.trim()})});
+    $('update_url').value = d.update_url;
+    await checkUpdate(true);
+  } catch (e) { $('updateStatus').textContent = e.message; $('updateStatus').className = 'text-xs text-rose-400'; }
+}
+
+async function checkUpdate(notify) {
+  try {
+    const d = await api('/api/update/check');
+    $('appVersion').textContent = d.current;
+    if (!d.configured) {
+      $('updateStatus').textContent = 'Yangilanish manzili hali sozlanmagan.';
+      return;
+    }
+    if (d.available) {
+      UPDATE_INFO = d;
+      $('updateTitle').textContent = 'Yangi versiya mavjud: ' + d.latest;
+      $('updateNotes').textContent = d.notes || 'Dastur o‘z ichida yangi versiyani yuklab o‘rnatadi.';
+      $('updateBanner').classList.remove('hidden');
+      $('updateStatus').textContent = 'Yangi versiya topildi: ' + d.latest;
+      $('updateStatus').className = 'text-xs text-emerald-400';
+    } else {
+      UPDATE_INFO = null;
+      $('updateBanner').classList.add('hidden');
+      $('updateStatus').textContent = 'Siz eng so‘nggi versiyadasiz (' + d.current + ').';
+      $('updateStatus').className = 'text-xs text-emerald-400';
+      if (notify) alert('Eng so‘nggi versiya: ' + d.current);
+    }
+  } catch (e) {
+    $('updateStatus').textContent = e.message;
+    $('updateStatus').className = 'text-xs text-rose-400';
+    if (notify) alert(e.message);
+  }
+}
+
+async function downloadAndInstallUpdate() {
+  if (!UPDATE_INFO) return;
+  const button = $('installUpdateBtn');
+  button.disabled = true;
+  button.textContent = 'Yuklanmoqda...';
+  try {
+    const downloaded = await api('/api/update/download', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url:UPDATE_INFO.url, sha256:UPDATE_INFO.sha256})});
+    if (window.pywebview && window.pywebview.api) {
+      const result = await pywebview.api.install_update(downloaded.path);
+      if (!result.ok) alert('O‘rnatish xatosi: ' + result.message);
+    } else {
+      alert('Yangilanish fayli yuklandi: ' + downloaded.path + '\nBrauzer rejimida faylni o‘zingiz ishga tushiring.');
+    }
+  } catch (e) {
+    alert('Yangilanish yuklanmadi: ' + e.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Yuklab o‘rnatish';
+  }
+}
+
+let PROJECTS = [];
+async function loadHistory() {
+  PROJECTS = (await api('/api/jobs')).projects;
+  $('history').innerHTML = PROJECTS.length ? PROJECTS.map((p, i) => `
+    <div class="bg-black/30 rounded-lg p-2.5">
+      <div class="font-medium truncate">${esc(p.title || p.id)}</div>
+      <div class="text-xs text-slate-400 mb-1">${p.done ? (p.duration ? (p.duration/60).toFixed(1)+' daqiqa' : '') : 'Tugallanmagan'}</div>
+      ${p.done
+        ? `<button class="text-indigo-300 hover:underline text-xs mr-3" onclick="showResult(PROJECTS[${i}], PROJECTS[${i}])">Ko'rish</button>
+           <a class="text-emerald-400 hover:underline text-xs" href="${esc(p.download_url)}">Yuklab olish</a>`
+        : `<button class="text-amber-300 hover:underline text-xs" onclick="resumeJob('${esc(p.id)}')">↻ Davom ettirish</button>`}
+    </div>`).join('') : '<p class="text-xs text-slate-500">Hozircha bo\'sh</p>';
+}
+
+function showResult(res, meta) {
+  $('resultCard').classList.remove('hidden');
+  $('resTitle').textContent = (meta && meta.title) || '';
+  $('resDesc').textContent = (meta && meta.description) || '';
+  $('resTags').textContent = [].concat((meta && meta.tags) || []).join(', ');
+  $('player').src = res.video_url;
+  $('dlBtn').href = res.download_url;
+  const jid = (res.download_url || '').split('/')[3];
+  $('revealBtn').onclick = () => { if (window.pywebview && window.pywebview.api) pywebview.api.reveal(jid); };
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+}
+
+async function startJob() {
+  const detective = $('genre').value === 'detective';
+  let topic = $('topic').value.trim();
+  if (detective && topic.length < 3) topic = 'Detective quiz: classic whodunit mysteries';
+  if (topic.length < 3) { alert('Mavzuni yozing'); return; }
+  if (mode === 'flow') {
+    try { await saveFlow(); } catch (e) { alert('Akkauntni saqlab bo\'lmadi: ' + e.message); return; }
+  }
+  const rate = +$('rate').value;
+  const body = {
+    topic, language:$('language').value, voice:$('voice').value, minutes:+$('minutes').value || 5,
+    caption_mode:$('caption_mode').value, image_mode:mode, flow_target:$('flow_target').value,
+    style_hint:$('style_hint').value, rate:(rate>=0?'+':'') + rate + '%',
+    genre: detective ? 'detective' : 'story', cases:+$('dq_cases').value || 3,
+    think_seconds:+$('dq_think').value || 8, difficulty:$('dq_diff').value,
+    transition:$('transition').value, music:$('music').value, music_volume:+$('music_volume').value, music_file:$('music_file').value.trim()
+  };
+  try {
+    const d = await api('/api/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    watch(d.id);
+  } catch (e) { alert('Xato: ' + e.message); }
+}
+
+function watch(id) {
+  jobId = id; logSince = 0; $('logs').innerHTML = '';
+  $('progressCard').classList.remove('hidden'); $('resultCard').classList.add('hidden');
+  $('startBtn').disabled = true; $('startBtn').classList.add('opacity-50');
+  $('cancelBtn').classList.remove('hidden');
+  clearInterval(timer); timer = setInterval(poll, 1200); poll();
+}
+
+async function resumeJob(id) {
+  if ($('startBtn').disabled) { alert('Avval joriy ish tugashini kuting'); return; }
+  try { watch((await api('/api/jobs/' + id + '/resume', {method:'POST'})).id); loadHistory(); }
+  catch (e) { alert('Xato: ' + e.message); }
+}
+
+async function cancelJob() { if (jobId) await api('/api/jobs/' + jobId + '/cancel', {method:'POST'}); }
+
+async function poll() {
+  if (!jobId) return;
+  try {
+    const j = await api('/api/jobs/' + jobId + '?since=' + logSince);
+    logSince = j.log_total;
+    const box = $('logs');
+    j.logs.forEach(l => { const d = document.createElement('div'); d.textContent = l; box.appendChild(d); });
+    if (j.logs.length) box.scrollTop = box.scrollHeight;
+    $('bar').style.width = j.progress + '%'; $('pct').textContent = Math.round(j.progress);
+    $('stageLbl').textContent = j.stage;
+    if (['done','error','cancelled'].includes(j.status)) {
+      clearInterval(timer);
+      $('startBtn').disabled = false; $('startBtn').classList.remove('opacity-50');
+      $('cancelBtn').classList.add('hidden');
+      if (j.status === 'done') showResult(j.result, j.meta);
+      loadHistory();
+      if (j.status === 'error') alert('Xatolik: ' + j.error);
+    }
+  } catch (e) { /* server vaqtincha band — keyingi so'rovda qayta uriniladi */ }
+}
+
+(async function init() {
+  OPTS = await api('/api/options');
+  $('appVersion').textContent = OPTS.app_version;
+  fillVoices(); fillModel();
+  $('language').addEventListener('change', fillVoices);
+  $('genre').addEventListener('change', onGenre); onGenre();
+  $('music').addEventListener('change', onMusic); onMusic();
+  $('music_volume').addEventListener('input', () => { $('musicVolLbl').textContent = $('music_volume').value; });
+  refreshApp(); setTimeout(refreshApp, 800);
+  $('rate').addEventListener('input', () => { const v=+$('rate').value; $('rateLbl').textContent=(v>=0?'+':'')+v+'%'; });
+  $('flow_target').innerHTML = Object.entries(OPTS.flow_targets).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  const s = await api('/api/settings');
+  renderKeys(s.keys);
+  showSaved(s.images);
+  $('f_profile').value = s.flow.profile_dir; $('f_cdp').value = s.flow.cdp_url;
+  $('f_timeout').value = s.flow.timeout; $('f_retries').value = s.flow.retries;
+  $('f_batch').value = s.flow.batch_size || 20; $('f_per').value = s.flow.per_prompt || 1;
+  $('f_newest').checked = s.flow.newest_first !== false;
+  $('f_psel').value = s.flow.prompt_selector; $('f_ssel').value = s.flow.submit_selector;
+  $('f_email').value = s.flow.google_email || '';
+  if (s.flow.has_password) $('f_gpass').placeholder = 'Parol saqlangan (o\'zgartirish uchun yangisini yozing)';
+  $('update_url').value = s.update_url || '';
+  if (window.pywebview && window.pywebview.api) setTimeout(() => checkUpdate(false), 1800);
+  loadHistory();
+})();
+</script>
+</body>
+</html>
