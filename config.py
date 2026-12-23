@@ -5,7 +5,10 @@ from pathlib import Path
 
 FROZEN = bool(getattr(sys, "frozen", False))  # PyInstaller bilan yig'ilgan .exe
 APP_VERSION = "1.1.0"
-UPDATE_MANIFEST_URL = os.environ.get("YAV_UPDATE_MANIFEST_URL", "")
+UPDATE_MANIFEST_URL = os.environ.get(
+    "YAV_UPDATE_MANIFEST_URL",
+    "https://raw.githubusercontent.com/abdunnur5353-eng/YouTubeAutoVideo/main/update.json",
+)
 # faqat o'qiladigan resurslar (static/, assets/): .exe ichida vaqtinchalik papkada turadi
 RES_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # yoziladigan ma'lumotlar (sozlamalar, loyihalar): .exe uchun foydalanuvchi papkasi, aks holda loyiha papkasi
