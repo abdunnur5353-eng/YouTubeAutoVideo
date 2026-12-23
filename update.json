@@ -1,6 +1,6 @@
 {
-  "version": "1.4.1",
-  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.1/YouTubeAutoVideo-Setup.exe",
-  "sha256": "4D17B3B61225F9041C83CF1EBDFE238DB1618F97278B31BB034A8FA19ABD8D35",
-  "notes": "Gemini API kalitini tekshirishdagi HTTP 500 xatosi tuzatildi."
+  "version": "1.4.2",
+  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.2/YouTubeAutoVideo-Setup.exe",
+  "sha256": "0553BE6CD2FA5F5464A065F3662CAB1AC3DEEF1DC16CCA1F10A67A7602AC5A06",
+  "notes": "Gemini 3.8 Flash standart model bo'ldi; eski standart sozlamalar avtomatik ko'chadi. 500 xato tuzatishi ham bor."
 }
