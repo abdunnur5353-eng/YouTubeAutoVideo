@@ -309,11 +309,11 @@ class StudioKeyManager(KeyManager):
         super().__init__(store, **kwargs)
         self.rate_limiter = rate_limiter or _shared_rate_limiter()
 
-    def _call(self, key, model, system, user, temperature, max_tokens, json_mode, extras):
+    def _call(self, key, model, system, user, temperature, max_tokens, json_mode):
         if key["provider"] == "gemini":
             estimated_tokens = max(1, math.ceil((len(system) + len(user)) / 4)) + max_tokens
             self.rate_limiter.acquire(key, estimated_tokens, self.cancel)
-        return super()._call(key, model, system, user, temperature, max_tokens, json_mode, extras)
+        return super()._call(key, model, system, user, temperature, max_tokens, json_mode)
 
 
 def _request_config(raw: dict[str, Any]) -> dict[str, Any]:

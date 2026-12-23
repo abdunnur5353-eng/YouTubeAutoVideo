@@ -4,6 +4,8 @@ Mavzu yozasiz, dastur ssenariy yozadi, ovozlashtiradi, rasmlarni yaratadi, monta
 
 **1.4.0 yangilanishi:** Detective Quiz Studio endi Detective Quiz, Funny Quiz va Story/Stickman/Horror uchun 5 bosqichli generatsiya, davom ettiriladigan bloklar, media boshqaruvi va montaj/eksport manifestlarini qo'llab-quvvatlaydi.
 
+**1.4.1 tuzatishi:** Gemini/API kalitini tekshirishda 500 xatoga olib kelgan manager imzosi mos kelmasligi tuzatildi.
+
 - **📖 Hikoya / tushuntirish**: oddiy uzun videolar.
 - **🕵️ Detektiv viktorina**: keys, 4 gumondor, 3 dalil, taymer, aybdor va isbot.
 
