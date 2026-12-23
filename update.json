@@ -1,6 +1,6 @@
 {
-  "version": "1.4.2",
-  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.2/YouTubeAutoVideo-Setup.exe",
-  "sha256": "0553BE6CD2FA5F5464A065F3662CAB1AC3DEEF1DC16CCA1F10A67A7602AC5A06",
-  "notes": "Gemini 3.8 Flash standart model bo'ldi; eski standart sozlamalar avtomatik ko'chadi. 500 xato tuzatishi ham bor."
+  "version": "1.4.3",
+  "url": "https://github.com/abdunnur5353-eng/YouTubeAutoVideo/releases/download/v1.4.3/YouTubeAutoVideo-Setup.exe",
+  "sha256": "C2480F9CFB81CF74BCB3D89D590A520687D43D63631F6BDAEEDAA9C232EA755D",
+  "notes": "Yangilanish foizi ko'rsatiladi; internet javobsiz qolsa timeout va qisman faylni tozalash ishlaydi."
 }
