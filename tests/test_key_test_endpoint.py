@@ -14,7 +14,7 @@ class KeyTestEndpointTests(unittest.TestCase):
             "key": "not-a-real-api-key",
             "provider": "gemini",
             "label": "test",
-            "model": "gemini-2.5-flash",
+            "model": "gemini-3.8-flash",
         }
         public_key = {"id": "test-key", "provider": "gemini", "label": "test"}
 

@@ -37,8 +37,6 @@ def clean_key(raw: str) -> str:
 def clean_model(provider: str, model: str) -> str:
     """Bo'sh, noto'g'ri yoki o'chirilgan model nomini standart modelga almashtiradi."""
     model = (model or "").strip().removeprefix("models/")
-    if provider == "gemini" and re.match(r"^gemini-3(?:\.|$)", model):
-        model = ""
     ok = bool(re.fullmatch(r"[\w.:/@-]+", model)) and model not in RETIRED_MODELS
     if provider == "gemini":
         ok = ok and model.startswith(("gemini-", "gemma-"))
@@ -74,7 +72,10 @@ class SettingsStore:
                 return
             changed = False
             for k in self.data["keys"]:
-                model = clean_model(k["provider"], k.get("model"))
+                model = k.get("model")
+                if k["provider"] == "gemini" and model == "gemini-2.5-flash":
+                    model = DEFAULT_MODELS["gemini"]
+                model = clean_model(k["provider"], model)
                 if model != k.get("model"):
                     k["model"], changed = model, True
             if changed:

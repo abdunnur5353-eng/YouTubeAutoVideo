@@ -6,6 +6,8 @@ Mavzu yozasiz, dastur ssenariy yozadi, ovozlashtiradi, rasmlarni yaratadi, monta
 
 **1.4.1 tuzatishi:** Gemini/API kalitini tekshirishda 500 xatoga olib kelgan manager imzosi mos kelmasligi tuzatildi.
 
+**1.4.2 yangilanishi:** Gemini 3.8 Flash standart model bo'ldi; 1.4.1 va undan oldingi standart 2.5 Flash sozlamalari yangilanishda avtomatik ko'chiriladi.
+
 - **📖 Hikoya / tushuntirish**: oddiy uzun videolar.
 - **🕵️ Detektiv viktorina**: keys, 4 gumondor, 3 dalil, taymer, aybdor va isbot.
 
